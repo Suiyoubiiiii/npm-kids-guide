@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>故宮文物串串看</title>
+<style>
+:root{--bg:#e8f1f1;--paper:#fff;--ink:#17323c;--soft:#56707a;--line:#c5d6d8;--blue:#1d4e89;--red:#b93a4b;--ok:#23745a;--tint:#d8e8ea;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:30px;line-height:1.25;margin:0;font-weight:900}h2{font-size:22px;margin:0 0 8px;line-height:1.35}h3{font-size:17px;margin:22px 0 8px}
+p{margin:0 0 10px}.soft{color:var(--soft);font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent}nav button[aria-selected=true]{border-color:var(--blue);font-weight:700}
+.btn{display:inline-block;border:1.5px solid var(--blue);background:var(--paper);color:var(--blue);border-radius:8px;padding:7px 14px;min-height:44px;text-decoration:none}.btn:disabled{opacity:.45;cursor:default}
+.tray{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.slots{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slots.tied:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--red)}
+.slot{position:relative;min-height:58px;border-radius:30px;border:2px dashed #8fb0b5;background:var(--bg);padding:5px 10px;text-align:center;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1.3;color:var(--soft)}
+.slot.on{border:0;background:var(--c);color:#fff;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-top:10px}.bar p{margin:0}
+.bar div{display:flex;gap:8px}
+.group{margin-top:20px}.group h3{display:flex;align-items:center;gap:8px;margin:0 0 8px}.dot{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.card{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}.card.off{background:none}
+.open{border:0;background:none;padding:0;text-align:left;display:block;width:100%}.open b{display:block;padding:9px 12px 0;font-size:17px;line-height:1.35}.open:hover b{text-decoration:underline;text-underline-offset:3px}
+.open:focus-visible{outline-offset:-3px}
+.card .in{padding:2px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card small{font-size:14px;color:var(--soft);line-height:1.45}.card .hint{padding-top:4px;font-size:14px;font-weight:700;color:var(--ok)}.card .hint.no{color:var(--soft);font-weight:400}
+.pick{margin-top:auto;border:1.5px solid var(--c);background:none;color:var(--c);border-radius:8px;min-height:44px;padding:4px 10px;font-weight:700;font-size:15px}.pick[aria-pressed=true]{background:var(--c);color:#fff}.pick:disabled{border-color:var(--line);color:var(--soft);font-weight:400;cursor:default}
+.card .sp{height:8px;flex:none}
+/* 照片：整件完整顯示、不裁切，兩側用同一張照片的模糊底補滿 */
+.ph{position:relative;display:block;aspect-ratio:4/3;background:var(--tint);overflow:hidden}
+.ph:before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:6px;color:var(--soft);font-size:14px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ph .bk{object-fit:cover;transform:scale(1.25);filter:blur(14px)}
+.ob .ph{width:96px;flex:none;border-radius:8px}.ob .ph:before{font-size:12px}
+.link{border:0;background:none;padding:0;text-align:left;font-weight:700}.link:hover{text-decoration:underline;text-underline-offset:3px}.ob .link{font-size:19px;line-height:1.35}
+.res{background:var(--paper);border-radius:14px;padding:22px 22px 18px;margin-top:18px;scroll-margin-top:170px}
+.chain{list-style:none;margin:14px 0 0;padding:0}
+.ob{display:flex;align-items:center;gap:12px}.ob .n{width:42px;height:42px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.lk{margin:0 0 0 19.5px;border-left:3px solid var(--red);padding:8px 0 14px 32px}
+.lk .q{font-size:17px;margin:0 0 6px;max-width:38em}
+.tag{display:inline-block;background:var(--tint);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0;font-size:15px}.tag.main{background:var(--red);color:#fff;font-weight:700}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;padding:6px 0}
+.alt{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 4px}.alt:hover{background:var(--bg)}.alt[aria-current=true]{font-weight:700}
+.alt span{color:var(--red)}
+.swap{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.panel{background:var(--paper);border-radius:14px;padding:20px 22px;margin-top:16px}
+.term{border:0;background:none;padding:3px 6px;border-radius:6px;text-align:left}.term:hover{background:var(--tint)}.term[aria-pressed=true]{background:var(--blue);color:#fff}
+footer{margin-top:34px;font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+.down{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--paper);border:1.5px solid var(--red);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:16px}
+/* 介紹頁 */
+.back{margin:0}#obj .panel{margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:30px;align-items:start}
+.show .ph{border-radius:12px;touch-action:pan-y}.show .ph:before{font-size:17px}
+.stage{position:relative}.stage.has{cursor:zoom-in}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 5px #17323c40}.arr:hover{background:var(--blue);color:#fff}.arr.l{left:12px}.arr.r{right:12px}
+.arr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.big-btn{position:absolute;right:12px;bottom:12px;border:0;border-radius:22px;background:var(--paper);color:var(--ink);min-height:44px;padding:0 16px;font-weight:700;box-shadow:0 1px 5px #17323c40}.big-btn:hover{background:var(--blue);color:#fff}
+.num{position:absolute;left:12px;bottom:12px;border-radius:22px;background:#0d1a1fb3;color:#fff;font-size:15px;padding:4px 13px;pointer-events:none;font-variant-numeric:tabular-nums}
+/* 小圖列：第 1 張在最右邊，往左排 */
+.thumbs{display:flex;direction:rtl;gap:8px;margin-top:6px;padding:4px 4px 10px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.thumbs button{flex:0 0 88px;border:0;padding:0;background:none;border-radius:8px;overflow:hidden;direction:ltr}.thumbs button[aria-current=true]{box-shadow:0 0 0 3px var(--c)}.thumbs button:focus-visible{outline-offset:1px}
+.show .thumbs .ph{border-radius:8px;touch-action:auto}.show .thumbs .ph:before{font-size:14px}.show .thumbs .ph img{object-fit:cover}
+.way{margin:8px 0 0;font-size:15px;text-align:right}.credit{font-size:14px;color:var(--soft);margin:8px 0 0}
+.info h2{font-size:32px;font-weight:900;line-height:1.3;margin:0 0 16px;text-wrap:balance}
+.info dl{margin:0 0 22px;border-top:1px solid var(--line)}.info dl div{display:grid;grid-template-columns:7.2em 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.info dt{color:var(--soft)}.info dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.info .pick{width:100%;min-height:48px;font-size:17px;margin:0}.info .note{margin:8px 0 0}
+.text{max-width:40em;margin-top:34px}.text h3,.look h3,.more h3{font-size:22px;margin:0 0 10px}.text p{font-size:18px;line-height:1.95;margin:0 0 16px}
+.look{margin-top:30px}.look ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.look li{background:var(--bg);border-radius:12px;padding:16px 18px}.look li b{display:block;font-size:18px;color:var(--c);margin-bottom:4px}
+/* 聽聽別人怎麼說、換個角度看看 */
+.more h3{margin-bottom:14px}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.vids.one{grid-template-columns:minmax(0,1fr);max-width:760px}
+.vid{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0d1a1f}.vid iframe,.vid img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 2px 10px #0006}.play svg{width:30px;height:30px;fill:var(--c);margin-left:5px}.vid:hover .play{background:var(--c)}.vid:hover .play svg{fill:#fff}
+.local{margin:12px 0 0}
+.turn{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px;align-items:center}.turn .ph{border-radius:12px}.turn p{font-size:18px;margin:0 0 14px}.turn .btn{background:var(--c);border-color:var(--c);color:#fff;font-weight:700;padding:10px 20px}.turn .btn:hover{filter:brightness(1.12)}.turn .soft{font-size:15px;margin:12px 0 0}
+/* 網站說明 */
+.about h2{font-size:24px;margin:0 0 12px}.about h3{font-size:19px;margin:28px 0 8px}.about p,.about li{font-size:18px;line-height:1.9}.about p{max-width:40em;margin:0 0 14px}.about>:last-child{margin-bottom:4px}
+.about ul,.about ol{max-width:40em;margin:0 0 16px;padding-left:1.4em}.about li{margin-bottom:6px}.about li::marker{color:var(--blue);font-weight:700}
+.about dl{margin:0 0 18px;border-top:1px solid var(--line)}.about dl div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}.about dt{color:var(--soft)}.about dd{margin:0}.about a{color:var(--blue)}
+/* 全螢幕看圖 */
+.zoom{position:fixed;inset:0;z-index:50;background:#0d1a1f;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.zs{position:absolute;inset:0;cursor:zoom-in}.zs.in{cursor:grab}.zs.drag{cursor:grabbing}.zs img{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.zt{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px 12px 20px;background:#0d1a1fcc;pointer-events:none}.zt p{margin:0;font-weight:700}.zt span{font-weight:400;margin-left:12px}.zt button{pointer-events:auto}
+.zoom button{border:0;background:#ffffff26;color:#fff;border-radius:24px;min-width:48px;min-height:48px;padding:0 16px;font-size:16px;white-space:nowrap}.zoom button:hover:not(:disabled){background:#fff;color:var(--ink)}.zoom button:disabled{opacity:.35;cursor:default}.zoom button:focus-visible{outline-color:#ffb3bd}
+.zb{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#0d1a1fcc;border-radius:32px;padding:8px}.zb button{font-weight:700}.zb .sg{font-size:24px;line-height:1;padding:0}
+.zoom .arr{background:#0d1a1fb3;padding:0;border-radius:50%}
+/* 放大看圖時的關注點：浮在左側，可以收合；換張時不會重畫 */
+.tip{position:absolute;left:14px;top:84px;width:300px;max-height:calc(100% - 104px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 4px 22px #0007;overflow:hidden;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.zoom .tip button{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none;width:100%;min-height:48px;padding:0 16px;border-radius:0;background:none;color:var(--ink);font-size:17px;font-weight:700}.zoom .tip button:hover{background:var(--tint);color:var(--ink)}.zoom .tip button:focus-visible{outline-color:var(--red);outline-offset:-3px}.tip button span{font-size:15px;font-weight:400;color:var(--soft)}
+.tip ol{list-style:none;margin:0;padding:2px 16px 14px;overflow-y:auto;overscroll-behavior:contain}.tip li{padding:10px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.65}.tip li b{display:block;color:var(--c);font-size:17px}
+.tip.shut{width:auto;border-radius:24px}.tip.shut ol{display:none}
+.zoom.tipped .arr.l{left:340px}
+.zm{position:absolute;left:0;right:0;top:50%;text-align:center;pointer-events:none}
+@media(max-width:620px){h1{font-size:25px}.slot{font-size:13px;padding:4px 5px;min-height:52px}.slots{gap:6px}.res,.panel{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card .in{padding:2px 9px 10px}.open b{padding:8px 9px 0;font-size:16px}.lk{padding-left:22px}.top{grid-template-columns:minmax(0,1fr);gap:20px}.info h2{font-size:27px;margin-bottom:12px}.arr{width:44px;height:44px}.thumbs button{flex-basis:72px}.ob .ph{width:76px}.about dl div{grid-template-columns:minmax(0,1fr)}.about p,.about li{font-size:17px}.tip{left:10px;top:78px;width:calc(100% - 20px);max-height:32%}.zoom.tipped .arr.l{left:12px}.vids,.turn{grid-template-columns:minmax(0,1fr)}.turn{gap:16px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body><div class="wrap">
+<header><div><h1>故宮文物串串看</h1><p class="soft" style="margin:2px 0 0">選四件文物，看看它們可以怎麼串成一條線</p></div>
+<nav role="tablist"><button role="tab" data-t="play">串串看</button><button role="tab" data-t="find">用詞找文物</button><button role="tab" data-t="about">網站說明</button></nav></header>
+<p class="down" id="down" role="status" hidden>故宮的圖片主機目前沒有回應，照片會在恢復後自動出現。文字和串串看都可以照常使用。<button class="btn" id="again">再試一次</button></p>
+<main id="play"><div class="tray"><div class="slots" id="slots"></div><div class="bar"><p id="msg" aria-live="polite"></p><div><button class="btn" id="rand">隨機選四件</button><button class="btn" id="clear">清空</button></div></div></div><section id="res" class="res" hidden></section><div id="cards"></div></main>
+<main id="obj" hidden></main><main id="find" hidden></main><main id="about" hidden>
+<section class="panel about">
+<h2>為什麼做這個網站</h2>
+<p>每年寒假，故宮的「小志工」活動會錄取約三十位國小五、六年級學生。他們要在四天的密集培訓和幾次自主學習作業後，各自進行四件文物的導覽活動。</p>
+<p>對剛開始認識文物的孩子來說，最難的往往是第一步：這麼多文物，要選哪四件？選好以後，又要怎麼把它們串成一段導覽？</p>
+<p>這個網站從小志工的選件清單中挑出三十件文物，替每一件標上圖案、用途、工藝等特徵，再用這些特徵找出文物之間的共同點。網站會排出順序、提出問題，但不會寫好導覽稿。怎麼把四件文物說成一個故事，由你決定。</p>
+<p>雖然網站的初衷是輔助小志工選件，但也很歡迎一般大眾把這裡當作認識文物的入門。不必先具備相關知識，從一件感興趣的文物開始就可以了。</p>
+<p>串出來的四件文物，也可以當作你參觀故宮的路線靈感。不過，目前的串聯規則只考慮文物之間的共同點，沒有考慮展間的實際分布；文物也會定期更換，不一定都在展出。出發前，請先到故宮官網查詢展出資訊。</p>
+<p>期待你下次來到故宮時，能帶著自己串好的四件文物，為同行的家人或朋友來一場簡單的導覽！</p>
+</section>
+<section class="panel about">
+<h2>串串看怎麼玩</h2>
+<ol><li><b>逛一逛</b>：點文物的照片或名字，可以看介紹、放大照片。</li><li><b>選四件</b>：按「選這件」，先選誰都沒關係。沒有想法的話，可以按「隨機選四件」。</li><li><b>看順序</b>：選滿四件後，網站會找出能把它們串成一條線的順序。常常不只一種，你可以挑自己喜歡的。</li><li><b>想一想</b>：每兩件文物之間都有一個共同點和一個問題。先回去看看照片，再試著回答。你的答案，就是導覽的好材料！</li></ol>
+<h3>選文物的規則</h3>
+<p>文物分成六類：銅器、玉器、珍玩、繪畫、書法、瓷器。</p>
+<ul><li>同一類最多選兩件。</li><li>不能剛好是兩類各兩件，例如兩件銅器加兩件瓷器。</li><li>排在一起的兩件文物，一定要有共同點。</li></ul>
+<h3>串不起來怎麼辦？</h3>
+<p>網站會告訴你哪裡接不起來，並建議可以換成哪一件。</p>
+</section>
+<section class="panel about">
+<h2>什麼是「共同點」</h2>
+<p>共同點是兩件文物都有的特徵。它就像一座橋，讓你介紹完一件，可以自然的走到下一件。</p>
+<p>有些共同點用眼睛就找得到：</p>
+<ul><li><b>圖案</b>：〈亞醜方尊〉和〈青花五彩百鹿尊〉上都有鹿。</li><li><b>文字</b>：〈毛公鼎〉和〈蔡侯產戈〉上都有古時候的字。</li><li><b>工藝</b>：〈翠玉白菜〉和〈肉形石〉都巧妙利用了石頭原本的顏色。</li></ul>
+<p>有些要讀過介紹才會發現：</p>
+<ul><li><b>用途</b>：〈鳳紋方座簋〉和〈吐舌夔紋方甗〉都跟吃飯或煮飯有關。</li><li><b>祝福</b>：〈翠玉白菜〉和〈定窯白瓷嬰兒枕〉都藏著「多子多孫」的吉祥寓意。</li><li><b>人物</b>：〈玉辟邪〉和〈玉圭〉都曾經是乾隆皇帝的收藏，上面還刻了他寫的詩。</li></ul>
+<h3>為什麼有些相同的地方不算？</h3>
+<p>〈蟠龍紋盤〉和〈鬥彩雞缸杯〉底部都有一圈圓圓的底座，可是很多器物都有，也不是它們最特別的地方。所以，網站只挑夠明顯、說得清楚的共同點。</p>
+<p>如果你發現了網站沒有列出來的共同點，也很棒！只要能說出理由，就可以放進你的導覽。</p>
+</section>
+<section class="panel about">
+<h2>關於這個網站</h2>
+<dl><div><dt>製作者</dt><dd>汪昱秀　國立臺灣大學藝術史研究所碩士班二年級</dd></div><div><dt>課程</dt><dd>115-1《藝術史與博物館實務》期末作業（授課教師：施靜菲教授）</dd></div><div><dt>感謝</dt><dd>國立故宮博物院展示服務處　賴鼎陞研究員・施靜菲教授・《藝術史與博物館實務》所有同學</dd></div><div><dt>文物說明</dt><dd>依據國立故宮博物院典藏資料檢索的資料改寫，由 AI（Claude）協助草擬，製作者修改定稿</dd></div><div><dt>特徵與提問</dt><dd>特徵的分類參考中國圖像志索引典（CIT），再由製作者依兒童的觀察與理解調整；提問由製作者改寫定稿</dd></div><div><dt>網站程式</dt><dd>由 AI（Claude）協助製作。文物的順序由固定規則排出，使用網站時不會即時產生 AI 內容</dd></div><div><dt>圖片</dt><dd>國立故宮博物院典藏資料檢索，依政府資料開放授權條款第 1 版使用</dd></div><div><dt>影片與 3D 模型</dt><dd>國立故宮博物院</dd></div></dl>
+<p>本網站為課程作業，並非國立故宮博物院官方網站。有任何問題或意見反饋，歡迎聯絡信箱：<a href="mailto:r14141003@ntu.edu.tw">r14141003@ntu.edu.tw</a></p></section>
+</main>
+<footer>課程作業原型，並非國立故宮博物院官方網站。文物資料參考國立故宮博物院典藏資料檢索；圖片依政府資料開放授權條款第 1 版使用。</footer></div>
+<div id="zoom" class="zoom" role="dialog" aria-modal="true" aria-label="放大看圖" hidden><div class="zs" id="zs"></div><p class="zm" id="zm" aria-live="polite"></p><section class="tip" id="tip" aria-label="關注點"><button id="tb" aria-expanded="true" aria-controls="tl">關注點<span></span></button><ol id="tl"></ol></section><div class="zt"><p id="zn"></p><button id="zx">關閉</button></div><button class="arr r" data-zs="-1" aria-label="上一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="arr l" data-zs="1" aria-label="下一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="zb"><button class="sg" data-zz="0.667" aria-label="縮小">−</button><button data-zz="0" id="zr">還原</button><button class="sg" data-zz="1.5" aria-label="放大">＋</button></div></div>
+<script>
+/* ============================================================
+   想換照片、影片或 3D 連結，改這裡就好。
+   photos：故宮 IIIF 的圖檔編號，照觀看順序由第 1 張寫起（頁面會由右往左排）；
+           第 1 張也會用在串串看的卡片上。
+   talk  ：「聽聽別人怎麼說」的 YouTube 影片編號，最多兩部；空的就不顯示這個區塊。
+   turn  ：「換個角度看看」，yt 是 YouTube 影片編號，url 是另開的網頁；null 就不顯示。
+   ============================================================ */
+const MEDIA={
+ "蟠龍紋盤": {
+  photos: ["C1A001513N000000000PAT", "C1A001513N000000000PAD", "C1A001513N000000000PAG", "C1A001513N000000000PAH", "C1A001513N000000000PAI", "C1A001513N000000000PAJ", "C1A001513N000000000PAK", "C1A001513N000000000PAL", "C1A001513N000000000PAM", "C1A001513N000000000PAS", "C1A001513N000000000PAR"],
+  talk: ["6M5zPjLz7mE", "Z8yCPv2ra9Y"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04001039&l=1&q=&cat=03000130&p=1&fromCnt=0"}
+ },
+ "亞醜方尊": {
+  photos: ["C1A001870N000000000PAF", "C1A001870N000000000PAE", "C1A001870N000000000PAJ", "C1A001870N000000000PAM", "C1A001870N000000000PAL", "C1A001870N000000000PAS", "C1A001870N000000000PAT"],
+  talk: ["vVhBTcuxCvo"],
+  turn: null
+ },
+ "鳳紋方座簋": {
+  photos: ["C1A000464N000000000PAB", "C1A000464N000000000PAD", "C1A000464N000000000PAF", "C1A000464N000000000PAH", "C1A000464N000000000PAI", "C1A000464N000000000PAJ"],
+  talk: [],
+  turn: null
+ },
+ "毛公鼎": {
+  photos: ["C1A000651N000000000PAB", "C1A000651N000000000PAG", "C1A000651N000000000PAL", "C1A000651N000000000PAM", "C1A000651N000000000PAN", "C1A000651N000000000PAO", "C1A000651N000000000PAT", "C1A000651N000000000PTA", "C1A000651N000000000PTB", "C1A000651N000000000PBE"],
+  talk: ["Cl6rAlD449E", "KO4FGhNYPlc"],
+  turn: null
+ },
+ "人足獸鋬匜": {
+  photos: ["K1A002392N000000000PAB", "K1A002392N000000000PAD", "K1A002392N000000000PAE", "K1A002392N000000000PAF", "K1A002392N000000000PAG", "K1A002392N000000000PAH", "K1A002392N000000000PAI", "K1A002392N000000000PAJ", "K1A002392N000000000PAL", "K1A002392N000000000PAN", "K1A002392N000000000PAP"],
+  talk: ["ZoGjKLYVfoM", "oJcG_16xP8M"],
+  turn: null
+ },
+ "蔡侯產戈": {
+  photos: ["C1A000420N000000000PAB", "C1A000420N000000000PAC"],
+  talk: [],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04009242&l=1&q=&cat=03000130&p=1&fromCnt=0"}
+ },
+ "吐舌夔紋方甗": {
+  photos: ["C1A001529N000000000PAB", "C1A001529N000000000PAC", "C1A001529N000000000PAD", "C1A001529N000000000PAE", "C1A001529N000000000PAF", "C1A001529N000000000PAG"],
+  talk: ["B6WtSiwdheg"],
+  turn: null
+ },
+ "嵌綠松石金屬絲犧尊": {
+  photos: ["K1A002382N000000000PAB", "K1A002382N000000000PAD", "K1A002382N000000000PAF", "K1A002382N000000000PAQ", "K1A002382N000000000PAI", "K1A002382N000000000PAR", "K1A002382N000000000PAL", "K1A002382N000000000PAJ", "K1A002382N000000000PAM"],
+  talk: ["45OZ6NGsvrs", "Zde9Yy05aPA"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04001143&l=1&q=&cat=03000130&p=1&fromCnt=0"}
+ },
+ "翠玉白菜": {
+  photos: ["K1C002103N000000000PAE", "K1C002103N000000000PAH", "K1C002103N000000000PAX", "K1C002103N000000000PAI", "K1C002103N000000000PAL", "K1C002103N000000000PAO", "K1C002103N000000000PAP", "K1C002103N000000000PAR", "K1C002103N000000000PAT", "K1C002103N000000000PAW"],
+  talk: ["iOSnkmc8iJU", "NKp-7CMWync"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04009367&l=1&q=&cat=03000131&p=1&fromCnt=0"}
+ },
+ "龍冠鳳紋玉飾": {
+  photos: ["K1D000960N000000000PAB", "K1D000960N000000000PAC", "K1D000960N000000000PAD"],
+  talk: ["NQIIBP_x6Qg"],
+  turn: null
+ },
+ "玉辟邪": {
+  photos: ["K1C002789N000000000PAB", "K1C002789N000000000PAE", "K1C002789N000000000PAF", "K1C002789N000000000PAH", "K1C002789N000000000PAI"],
+  talk: ["QzStIAisRg8", "QS4pmtC-nzs"],
+  turn: null
+ },
+ "玉圭": {
+  photos: ["K1C002100N000000000PAI", "K1C002100N000000000PAJ", "K1C002100N000000000PAB", "K1C002100N000000000PAC", "K1C002100N000000000PAD", "K1C002100N000000000PAF", "K1C002100N000000000PAG", "K1C002100N000000000PAL"],
+  talk: [],
+  turn: null
+ },
+ "肉形石": {
+  photos: ["K1D000178N000000000PAC", "K1D000178N000000000PAE", "K1D000178N000000000PAF", "K1D000178N000000000PAK", "K1D000178N000000000PAO", "K1D000178N000000000PAP"],
+  talk: ["TqrponPFPRY", "7zVi8nqmFvw"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04001103&l=1&q=&cat=03000132&p=1&fromCnt=0"}
+ },
+ "珊瑚魁星點斗盆景": {
+  photos: ["K1D001375N000000000PCB"],
+  talk: ["w0VD9w8eUhI", "Rx8ylMbO--g"],
+  turn: null
+ },
+ "鏤雕象牙雲龍紋套球": {
+  photos: ["J1G000005N000000000PAB", "J1G000005N000000000PAG", "J1G000005N000000000PAL", "J1G000005N000000000PAN", "J1G000005N000000000PAT", "J1G000005N000000000PBA"],
+  talk: ["UpEKD4fxVS8", "xUflnVk-ipk"],
+  turn: null
+ },
+ "漢宮春曉 卷": {
+  photos: ["K2A001038N000000000PAO", "K2A001038N000000000PAA", "K2A001038N000000000PAB", "K2A001038N000000000PAC", "K2A001038N000000000PAD", "K2A001038N000000000PAE", "K2A001038N000000000PAF", "K2A001038N000000000PAG", "K2A001038N000000000PAH", "K2A001038N000000000PAI", "K2A001038N000000000PAJ", "K2A001038N000000000PAK", "K2A001038N000000000PAL", "K2A001038N000000000PAM", "K2A001038N000000000PAN", "K2A001038N000000000PAO", "K2A001038N000000000PAP", "K2A001038N000000000PAQ"],
+  talk: ["VbqB_TrmFQU"],
+  turn: {"yt": "_Xf0pyjhT6w"}
+ },
+ "清明上河圖 卷": {
+  photos: ["K2A001110N000000000PAI", "K2A001110N000000000PAA", "K2A001110N000000000PAB", "K2A001110N000000000PAC", "K2A001110N000000000PAD", "K2A001110N000000000PAE", "K2A001110N000000000PAF", "K2A001110N000000000PAG", "K2A001110N000000000PAH", "K2A001110N000000000PAI", "K2A001110N000000000PAJ", "K2A001110N000000000PAK", "K2A001110N000000000PAL", "K2A001110N000000000PAM", "K2A001110N000000000PAN", "K2A001110N000000000PAO", "K2A001110N000000000PAP", "K2A001110N000000000PAQ", "K2A001110N000000000PAR", "K2A001110N000000000PAS", "K2A001110N000000000PAT", "K2A001110N000000000PAU", "K2A001110N000000000PAV", "K2A001110N000000000PAW", "K2A001110N000000000PAX", "K2A001110N000000000PAY", "K2A001110N000000000PAZ"],
+  talk: ["EgndZRNjLpA"],
+  turn: {"yt": "vJ7D4BEAp64"}
+ },
+ "谿山行旅圖 軸": {
+  photos: ["K2A000826N000000000PAA", "K2A000826N000000000PAO", "K2A000826N000000000PAP", "K2A000826N000000000PAQ", "K2A000826N000000000PAR"],
+  talk: ["Ete6-sEbymM", "frEGqxAk938"],
+  turn: {"yt": "eybBYmcNFrY"}
+ },
+ "富春山居圖 卷": {
+  photos: ["K2A001016N000000000PAD", "K2A001016N000000000PAA", "K2A001016N000000000PAB", "K2A001016N000000000PAC", "K2A001016N000000000PAD", "K2A001016N000000000PAE", "K2A001016N000000000PAF", "K2A001016N000000000PAG", "K2A001016N000000000PAH", "K2A001016N000000000PAI", "K2A001016N000000000PAJ", "K2A001016N000000000PAK", "K2A001016N000000000PAL", "K2A001016N000000000PAM", "K2A001016N000000000PAN", "K2A001016N000000000PAO", "K2A001016N000000000PAP"],
+  talk: ["dUPYM9qipiI", "Ivjy4qR37RU"],
+  turn: null
+ },
+ "調良圖": {
+  photos: ["K2A001236N000000008PAA", "K2A001236N000000008PAC"],
+  talk: [],
+  turn: null
+ },
+ "書黃州寒食帖 卷": {
+  photos: ["B2B001001N000000000PAY", "B2B001001N000000000PAZ", "B2B001001N000000000PBA"],
+  talk: ["1Nd5EanswcE"],
+  turn: {"yt": "QVVX_5vnzug"}
+ },
+ "蘭亭序 墨拓本冊": {
+  photos: ["A2I000348N000000001PAA", "A2I000348N000000002PAA", "A2I000348N000000003PAA", "A2I000348N000000004PAA", "A2I000348N000000005PAA", "A2I000348N000000006PAA"],
+  talk: ["44Lvvyi0TjA", "Lxyijjk_BCk"],
+  turn: null
+ },
+ "三彩馬球仕女俑": {
+  photos: ["B1B000134N000000000PAB", "B1B000134N000000000PAC", "B1B000134N000000000PAD", "B1B000134N000000000PAE", "B1B000134N000000000PAF", "B1B000134N000000000PAG"],
+  talk: ["fDNUOFRMM5I"],
+  turn: null
+ },
+ "定窯 白瓷嬰兒枕": {
+  photos: ["K1B004923N000000000PAB", "K1B004923N000000000PAE", "K1B004923N000000000PAF", "K1B004923N000000000PAG", "K1B004923N000000000PAI", "K1B004923N000000000PAJ"],
+  talk: ["ftvIGqfBtK4", "2vfK0kbFUjQ"],
+  turn: null
+ },
+ "鬥彩雞缸杯": {
+  photos: ["K1B005192N000000000PAB", "K1B005192N000000000PAC", "K1B005192N000000000PAD", "K1B005192N000000000PAE", "K1B005192N000000000PAF", "K1B005192N000000000PAG", "K1B005192N000000000PAH", "K1B005192N000000000PAL"],
+  talk: ["_aF90GpwTFg", "gIDpD9-iHI4"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04001036&l=1&q=&cat=03000129&p=1&fromCnt=0"}
+ },
+ "青花朵蓮梵文勺": {
+  photos: ["K1B016761N000000000PAB", "K1B016761N000000000PAD", "K1B016761N000000000PAE", "K1B016761N000000000PAF", "K1B016761N000000000PAG", "K1B016761N000000000PAH", "K1B016761N000000000PAI"],
+  talk: ["d9KeChUvsjs"],
+  turn: null
+ },
+ "青花五彩百鹿尊": {
+  photos: ["K1B012030N000000000PAB", "K1B012030N000000000PAC", "K1B012030N000000000PAD", "K1B012030N000000000PAE", "K1B012030N000000000PAF", "K1B012030N000000000PBS"],
+  talk: ["eVrycywn498"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04009158&l=1&q=&cat=03000129&p=1&fromCnt=0"}
+ },
+ "汝窯 青瓷蓮花式溫碗": {
+  photos: ["K1B016929N000000000PAB", "K1B016929N000000000PBV", "K1B016929N000000000PBW"],
+  talk: ["uAlL-qKQFsY"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04001032&l=1&q=&cat=03000129&p=1&fromCnt=0"}
+ },
+ "褐釉陶犬": {
+  photos: ["B1B000061N000000000PAB", "B1B000061N000000000PAC", "B1B000061N000000000PAE", "B1B000061N000000000PAF", "B1B000061N000000000PAG", "B1B000061N000000000PAH"],
+  talk: [],
+  turn: null
+ },
+ "霽青描金游魚轉心瓶": {
+  photos: ["K1B017646N000000000PAB", "K1B017646N000000000PAC", "K1B017646N000000000PAD", "K1B017646N000000000PAE", "K1B017646N000000000PAF", "K1B017646N000000000PAG", "K1B017646N000000000PAH", "K1B017646N000000000PAI"],
+  talk: ["LTlj4Ekpx4Y", "-hd1u_DsfLM"],
+  turn: {"url": "https://theme.npm.edu.tw/3d/Content.aspx?sno=04009155&l=1&q=&cat=03000129&p=1&fromCnt=0"}
+ }
+};
+</script>
+<script>
+const D={"objects": [{"name": "蟠龍紋盤", "cat": "銅器", "era": "商代", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2, "水器": 3}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"龍": 3, "鳥": 2, "魚": 2}, "造型": {"圓形": 1, "圓柱體": 1, "圈足": 1}, "工藝": {"高浮雕": 2}, "用色": {"金屬": 1}}, "no": "中銅001513", "kind": "銅器", "text": ["吃飯前，你會打開水龍頭洗洗手。可是三千多年前的商代沒有水龍頭，貴族要怎麼洗手呢？", "他們會請人拿著一種名叫「匜（ㄧˊ）」的裝水容器，把水慢慢倒在手上，下面再用一個大盤子接住流下來的水。這件蟠（ㄆㄢˊ）龍紋盤，就是用來接水的青銅盤。在祭祀這類重要的場合，洗手、洗臉可是一件很慎重的事呢！", "往盤子裡看，一條大龍正盯著你！牠的頭在盤子正中央，微微浮起，身體沿著圓盤捲成一圈，這就是「蟠龍」名字的由來。大龍身邊還有小龍、魚和小蛇，盤子邊緣也圍繞著魚、鳥和小龍。", "想像一下，當水流進盤子，這些動物是不是就像在水裡游了起來？能使用這麼華麗的盤子，主人應該是一位地位很高的貴族。"], "look": [["龍的臉", "找出大龍的眼睛、眉毛、耳朵和雙角在哪裡。哪些部分特別凸出來呢？"], ["龍的身體", "從龍頭開始，用眼睛沿著身體走到尾巴。牠是怎麼配合圓形的盤子捲起來的？"], ["躲起來的動物", "在大龍身邊和盤子邊緣，你有找到小龍、魚、鳥和小蛇嗎？牠們是怎麼排列的？"]]}, {"name": "亞醜方尊", "cat": "銅器", "era": "商代", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"鹿": 3, "象": 3, "獸面紋": 2}, "造型": {"長方體": 1, "圈足": 1}, "文字": {"族徽": 3}, "工藝": {"高浮雕": 2}, "用色": {"金屬": 1}}, "no": "中銅001870", "kind": "銅器", "text": ["你會在水壺或課本上貼姓名貼嗎？三千多年前的商代，有個家族也會在自己的青銅器上，留下專屬的標誌。", "這個標誌就在方尊的開口處：一個「亞」字形的框框裡，有個戴著帽子的人，正伸手從酒罈裡舀（ㄧㄠˇ）酒。有人猜，他們家族可能是祭祀時負責管酒的官員。現在的學者暫時把這個標誌讀作「亞醜」，可不是說這個家族長得醜喔！", "「尊」這一類器具，一般認為是用來裝酒的。常見的尊是圓的，這件卻方方正正。亞醜家族留下的銅器裡，有很多都是這樣的方形。", "方尊的肩膀上，還伸出八個立體的動物頭：四個角落是長鼻子的大象，每一面的中間是鹿，鹿角張開來，就像一個大手掌。換個角度看看，你能把八個動物頭都找出來嗎？"], "look": [["外形", "從開口往下看到底部，方尊哪裡寬、哪裡窄？轉折了幾次？"], ["動物頭", "找出大象和鹿。大象的耳朵和真正的大象一樣嗎？鹿角又像什麼？"], ["扉稜", "方尊身上有一道道凸起、像鉤子一樣的邊線，稱為扉（ㄈㄟ）稜（ㄌㄥˊ）。它們出現在哪些位置？扉稜跟它兩旁的花紋有什麼關係？"]]}, {"name": "鳳紋方座簋", "cat": "銅器", "era": "西周", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2, "食器": 3}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"鳳": 3, "牛": 3}, "造型": {"圓柱體": 1, "長方體": 1}, "工藝": {"高浮雕": 2}, "用色": {"金屬": 1}}, "no": "中銅000464", "kind": "銅器", "text": ["簋（ㄍㄨㄟˇ）是古代貴族吃飯時會使用的青銅器，一般認為是用來裝煮熟的穀物，像是小米和稻米。它還有一位好搭檔「鼎」，是用來裝肉的。在祭祀這類重要的典禮上，它們常常一起出現。", "商代人很看重酒，祭祀時少不了各式各樣的青銅酒器。後來周人打敗商朝，建立了周朝。他們更重視食物，因此用來裝飯的簋，在周代變得更重要了。商代的簋，底下通常只有一圈圓圓的底座；到了西周早期，有些簋又多加了一個方形的臺座，看起來更高、更雄偉，就像站上了頒獎臺！", "仔細看看這件鳳紋方座簋，從兩側的大把手，到方座的四個角落⋯⋯數數看，這裡一共有十八個凸起的牛頭呢！除了牛，銅器上還有許多鳥的紋樣，有的尾巴短，有的尾巴長，等著你一一找出來。"], "look": [["牛頭", "十八個牛頭分別出現在哪些位置？它們的大小和樣子都一樣嗎？"], ["花紋", "找出一條條直線的花紋，再找找鳥的紋樣。尾巴短的鳥和尾巴長的鳥，分別在哪裡？"]]}, {"name": "毛公鼎", "cat": "銅器", "era": "西周", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2, "食器": 3}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"幾何紋樣": 2}, "造型": {"球體": 1, "三足": 1}, "文字": {"銘文": 3}, "工藝": {"高浮雕": 2}, "關聯人物": {"周宣王": 3, "毛公": 3}, "用色": {"金屬": 1}}, "no": "中銅000651", "kind": "銅器", "text": ["鼎是古代作為食具的青銅器，一般認為是用來裝肉的。這件毛公鼎外表看起來樸素，卻是故宮非常重要的寶物，祕密就藏在鼎的肚子裡：內壁上有整整五百個字，是目前所知最長的青銅器銘文！「銘文」就是鑄在器物上的文字。", "這些字記錄了大約兩千八百年前的一段故事。周宣王剛當上國王時，想起祖先周文王和周武王開創國家的事蹟，心裡又謹慎又緊張，很怕自己做不好。於是，他把重要的任務交給毛公，仔細叮嚀他，還送給他許多貴重的禮物。毛公非常感謝，便把國王的話鑄在這件鼎上，希望能一代一代傳下去。", "現今存在的史書裡，找不到關於這位毛公的記載。但幸好毛公鼎從幾千年前留存到現在，我們今天才能認識他，也才能知道國王當時對他說了什麼。"], "look": [["銘文", "看看鼎內壁上的字，你能找到「王」字嗎？它和現在的寫法像不像？"], ["紋樣", "毛公鼎只有開口下方有一圈紋樣。這圈紋樣是由什麼形狀重複排列成的？"], ["腳", "看看這件鼎的三隻腳，它像哪種動物的腳呢？"]]}, {"name": "人足獸鋬匜", "cat": "銅器", "era": "西周", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2, "水器": 3}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"神獸": 3, "人物": 3, "幾何紋樣": 2}, "造型": {"四足": 1, "人物造型": 2}, "工藝": {"高浮雕": 2}, "用色": {"金屬": 1}}, "no": "故銅002392", "kind": "銅器", "text": ["匜（ㄧˊ）是古代的青銅水器，樣子很像餐廳裡裝咖哩或牛排醬汁的容器：一邊有開口可以倒水，另一邊則有把手方便握住。", "匜通常和「盤」搭配使用。貴族在祭祀或用餐前後洗手時，用匜把水倒在手上，下面再用盤接住流下來的水。更早的時候，盤的搭檔是另一種叫「盉（ㄏㄜˊ）」的水器，後來才慢慢被匜取代。", "回到文物身上，這件匜的把手，是一隻大獸。牠把前腳搭在匜的邊緣，望著裡面，好像口渴了，正想喝水呢！再往下看，撐起匜的四隻腳，竟然是四個小人！他們雙手抱胸，用頭頂著匜。以人的造型當器物的腳非常少見，他們是誰呢？有學者從打扮推測，認為他們可能是來自外族的僕人；也有學者猜測，他們是奴隸，而這件匜正是戰敗國家所呈現的禮物。"], "look": [["大獸", "找找看牠的四隻腳，分別抓在匜的哪些地方？"], ["小人", "四個小人的頭上和身上有什麼打扮？他們的姿勢都一樣嗎？"]]}, {"name": "蔡侯產戈", "cat": "銅器", "era": "春秋", "tags": {"材質": {"銅合金": 1, "金絲": 3}, "器用": {"禮器": 2, "兵器": 3}, "使用場合": {"禮儀祭祀": 2}, "主題：動物／植物／人物／景物": {"夔龍": 2}, "造型": {"扁片狀": 2}, "文字": {"銘文": 3, "鳥蟲書": 3}, "工藝": {"貴金屬鑲嵌": 3}, "關聯人物": {"蔡侯產": 3}, "用色": {"金屬": 1, "金": 2}}, "no": "中銅000420", "kind": "銅器", "text": ["戈（ㄍㄜ）是古代的兵器，使用時會裝在長長的木柄上。這件戈的主人是誰呢？答案就寫在它的身上：「蔡侯產之用戈」，意思是「蔡侯產使用的戈」。", "「蔡」是春秋戰國時期的一個南方國家，「蔡侯」是蔡國的國君，「產」則是他的名字。這位國君生活在大約兩千四百多年前。", "這六個字可不普通！工匠把細細的金絲鑲進青銅裡，讓文字閃著金光。有些字的上方或旁邊，還加上了彎彎曲曲的裝飾，看起來像龍又像鳥，字形也變得又細又長。", "這種像圖畫一樣的美術字，叫作「鳥蟲書」，在當時很流行。就像我們做海報時，會把標題畫得特別漂亮，兩千多年前的人，也懂得把文字變成美麗的圖案呢！"], "look": [["文字", "六個字分別在戈的哪些位置？你能認出哪一個字？"], ["裝飾", "選一個你覺得最像圖畫的字，找找看，哪裡像龍或鳥的頭？哪裡像身體？"], ["小洞", "戈的身上有沒有小洞？猜猜看，古人怎麼把戈固定在木柄上？"]]}, {"name": "吐舌夔紋方甗", "cat": "銅器", "era": "春秋", "tags": {"材質": {"銅合金": 1}, "器用": {"禮器": 2, "蒸煮器": 3}, "使用場合": {"禮儀祭祀": 2, "日用": 2}, "主題：動物／植物／人物／景物": {"夔龍": 2, "虎": 3, "幾何紋樣": 2}, "造型": {"長方體": 1, "四足": 1}, "工藝": {"高浮雕": 2}, "用色": {"金屬": 1}}, "no": "中銅001529", "kind": "銅器", "text": ["甗（ㄧㄢˇ）是古代的蒸鍋，分成上下兩層：上層放食物，下層裝水，中間隔著一片有小洞的銅板。在下面生火把水煮滾，熱騰騰的蒸氣就會穿過小洞，把食物蒸熟，和我們用蒸籠蒸包子的道理一樣！", "比較早的甗大多是圓的，上下兩層也連在一起。而這件大約兩千六百年前的甗卻是方的，它的上下兩層可以分開，兩側還有方便提起來的「耳朵」。", "最引人注目的是它身上的十隻老虎！其中靠近上層底部的四隻，腳還向外伸出來，剛好能把上層牢牢固定在下層上。原來牠們不只是裝飾，還能幫上忙呢！", "甗的表面也佈滿了龍的花紋。有些龍回過頭，吐出長長的舌頭，這就是「吐舌夔（ㄎㄨㄟˊ）紋」名字的由來。「夔」是傳說中一種像龍的動物。"], "look": [["老虎", "這件方甗身上有十隻老虎，你能把牠們都找出來嗎？有沒有哪一隻正在回頭看？"], ["吐舌頭的龍", "在甗的肚子上找找看，龍的頭在哪裡？舌頭又伸向哪裡？"]]}, {"name": "嵌綠松石金屬絲犧尊", "cat": "銅器", "era": "戰國", "tags": {"材質": {"銅合金": 1, "金絲": 3, "綠松石": 3}, "器用": {"禮器": 2, "飲器": 3}, "使用場合": {"禮儀祭祀": 2, "日用": 2}, "主題：動物／植物／人物／景物": {"龍": 1, "犀牛": 3}, "造型": {"四足": 1, "牛造型": 2}, "工藝": {"寶石鑲嵌": 3, "貴金屬鑲嵌": 3}, "用色": {"金屬": 1, "金": 2, "綠": 2}}, "no": "故銅002382", "kind": "銅器", "text": ["這隻可愛的動物是誰呢？有人覺得牠像牛，有人覺得像狗，有人覺得像馬來貘（ㄇㄛˋ），也有人說牠像還沒長角的犀牛寶寶。說不定，牠是古人模仿真實的動物，再加上想像力創造出來的呢！", "牠其實是一件裝酒的器具，叫作「犧（ㄒㄧ）尊」，也就是做成動物形狀的尊。牠的背上有個小圓蓋，打開蓋子把酒倒進去，再從嘴巴把酒倒出來。", "雖然現在犧尊看起來黑麻麻的，但仔細看，牠的打扮也是很講究：眼珠是金色的，脖子戴著金項圈，臉上點綴著藍綠色的寶石「綠松石」，身上還有用銀絲鑲成的花紋。", "在兩千多年前的戰國時代，這種鑲嵌技術非常流行。青銅器剛做好時，顏色像黃金一樣閃亮。想像一下，牠剛完成的時候，看起來是不是更神氣呢？"], "look": [["猜動物", "看看牠的耳朵、鼻子、腳和尾巴，你覺得牠最像什麼動物？為什麼？"], ["小圓蓋", "蓋子上藏著一條捲起來的龍，你能找到龍頭在哪裡嗎？"], ["綠松石", "牠臉上的哪些部位點綴著綠松石？"]]}, {"name": "翠玉白菜", "cat": "玉器", "era": "清代", "tags": {"材質": {"玉": 1}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2, "宮廷": 3}, "主題：動物／植物／人物／景物": {"蟈蟈": 3, "蝗蟲": 3, "白菜": 3, "蔬菜": 2}, "造型": {"圓柱體": 1, "蔬菜造型": 2}, "工藝": {"鏤雕": 2, "俏色": 3}, "吉祥寓意": {"多子多孫": 3}, "用色": {"綠": 2, "白": 1}}, "no": "故玉002103", "kind": "玉器", "text": ["如果你拿到一塊玉石，一頭白、一頭綠，上面還有裂痕和雜點，你會把它做成什麼呢？", "清代的玉匠想到了白菜！他把綠色的部分雕成層層包起的菜葉，白色的部分雕成水嫩的菜莖。這麼一來，原本不完美的裂痕和雜點，也變得像是新鮮白菜的一部分了。", "仔細看，菜葉上還停著兩隻昆蟲：蟈蟈和蝗蟲。牠們能生下很多很多寶寶，所以古人用牠們來祝福一個家庭子孫滿堂。", "這棵白菜原本放在紫禁城的永和宮，那裡是光緒皇帝的妃子「瑾妃」住的地方，因此有人猜測，它可能是瑾妃的嫁妝。有趣的是，它當時「種」在一個色彩華麗的盆子裡，就像一盆永遠不會枯萎的盆栽！"], "look": [["顏色", "綠色和白色分別在白菜的哪個部位？兩種顏色的交界處是什麼樣子？"], ["昆蟲", "兩隻昆蟲躲在菜葉的哪裡？比一比，牠們的大小和樣子有什麼不同？"], ["菜莖", "靠近看白色的菜莖，你能找到裂痕或雜點嗎？玉匠還刻了哪些線條，讓它更像真的白菜？"]]}, {"name": "龍冠鳳紋玉飾", "cat": "玉器", "era": "商代", "tags": {"材質": {"玉": 1}, "器用": {"裝飾": 2}, "使用場合": {"禮儀祭祀": 3}, "主題：動物／植物／人物／景物": {"龍": 3, "鳳": 3}, "造型": {"扁片狀": 2}, "工藝": {"淺浮雕": 2, "鏤雕": 2, "沁染": 3}, "用色": {"白": 1, "棕": 1}}, "no": "故雜000960", "kind": "玉器", "text": ["在商代的傳說中，上天派了神鳥來到人間，從此商人誕生；這些祖先建立起國家，即為「商朝」。", "這件三千多年前的商代玉飾，雕的是一隻可能代表鳳凰的神鳥。牠抬頭挺胸，有著像老鷹的嘴巴和粗壯的腿。再看看牠的頭頂，竟然站著一條拱起背、捲著尾巴的小龍，就像戴了一頂特別的帽子，所以叫作「龍冠」。", "想想看，那時候沒有電動工具，玉匠要怎麼把玉挖空呢？他們會先用鑽子鑽出小孔，再用像線一樣的工具，慢慢磨掉龍和鳥之間多餘的玉。", "至於這件玉飾的用途是什麼，有學者從鳥爪下面還有一小塊凸出的部分判斷，認為它可能曾經插在木頭的手杖上，在祭祀祖先和神靈的典禮中使用。"], "look": [["眼睛", "龍和鳥的眼睛很像一個國字，猜猜看是「目」、「臣」還是「口」？"], ["挖空的地方", "找找看，玉飾上有哪些地方被挖空了？"], ["鳥爪下面", "看看最下方凸出的部分，顏色跟其他地方不太一樣，想想看，這可能是什麼原因造成的呢？"]]}, {"name": "玉辟邪", "cat": "玉器", "era": "漢代", "tags": {"材質": {"玉": 1}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"神獸": 3}, "造型": {"走獸造型": 2}, "工藝": {"圓雕": 2, "沁染": 2}, "吉祥寓意": {"如虎添翼": 3, "祛邪": 3}, "關聯人物": {"乾隆皇帝": 3}, "用色": {"白": 1, "棕": 1}}, "no": "故玉002789", "kind": "玉器", "text": ["如果猛獸長出了翅膀，會變得多厲害呢？這件玉辟（ㄅㄧˋ）邪，就是一隻長著翅膀的神獸。「辟邪」這個名字，有趕走邪惡的意思。", "牠是大約兩千年前的漢代作品。你看牠抬著頭、張大嘴巴，好像正在低聲吼叫；粗壯的腿上有鼓起的肌肉，彷彿下一秒就要往前跳！長翅膀的神獸，最初可能來自遙遠的西亞。傳入中國後，漢代人把牠們當作仙界的象徵，相信牠們擁有神奇的力量，能使人「如虎添翼」。", "過了一千多年後，清代的乾隆皇帝得到了這件玉辟邪，非常喜歡。他特地請人製作木頭底座，還寫了一首詩，刻在辟邪的胸前和底座上。所以我們今天看到的，不只是漢代玉匠的作品，也留下了乾隆皇帝喜愛它的痕跡呢！"], "look": [["翅膀", "辟邪的翅膀藏在身體的哪裡？是張開的，還是收起來的？"], ["色澤", "辟邪身上有哪些不同的顏色？比較深的顏色集中在哪些部位？"]]}, {"name": "玉圭", "cat": "玉器", "era": "新石器時代", "tags": {"材質": {"玉": 1}, "器用": {"禮器": 3, "兵器": 3, "擺件": 2}, "使用場合": {"禮儀祭祀": 3, "陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"幾何紋樣": 2, "神祖面紋": 3}, "造型": {"長方體": 1, "扁片狀": 2}, "文字": {"御製詩": 3}, "工藝": {"淺浮雕": 2, "沁染": 2}, "關聯人物": {"乾隆皇帝": 3}, "用色": {"白": 1, "棕": 1}}, "no": "故玉002100", "kind": "玉器", "text": ["這件玉圭（ㄍㄨㄟ）大約有四千歲了！在龍山文化時期，只有統治者才能使用玉器，玉圭就是身分地位的象徵。", "玉圭中間刻著一張神祕的臉：圓圓的眼睛、咧開的嘴巴、尖尖的獠（ㄌㄧㄠˊ）牙，頭上戴著帽子，耳朵還戴著圓圓的耳環。它的背面，也有一張長著大漩渦眼睛的臉。學者認為，它們可能是當時人們敬拜的神明或祖先。", "三千多年後，玉圭來到了清代的皇宮。乾隆皇帝非常喜愛它，三十八歲和五十八歲時各寫了一首詩，請人刻在玉圭上，還為它製作了精美的木頭底座。", "可是，乾隆皇帝沒有發現，他把玉圭的方向弄反了！木座和詩的方向，都和臉的方向相反。一直到近幾十年，學者研究了考古發現的資料，才把玉圭轉回正確的方向。"], "look": [["顛倒的字", "比一比臉和詩的方向，乾隆皇帝當時是怎麼擺放這件玉圭的？"], ["兩面的臉", "正面和背面的臉，哪些地方一樣？哪些地方不一樣？"]]}, {"name": "肉形石", "cat": "珍玩", "era": "清代", "tags": {"材質": {"寶石礦物": 3}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"肉": 3}, "造型": {"肉塊造型": 2}, "工藝": {"俏色": 3}, "關聯人物": {"蘇軾": 2}, "用色": {"棕": 2}}, "no": "故雜000178", "kind": "珍玩", "text": ["這塊油亮亮的東坡肉，看起來鮮嫩多汁，好像剛從鍋子裡夾出來。等一等，千萬別咬！它其實是一塊硬邦邦的石頭。", "這種石頭叫作「碧石」，天生就有一層一層的紋路，很像五花肉裡肥肉和瘦肉交疊的樣子。清代的工匠利用這個特色，把石頭變成了一塊「肉」！", "放大來看，可以見到石頭表面被工匠鑽出許多細小的點，看起來就像豬皮上的毛孔。這些小點還有另一個功用：讓石頭表面變得比較鬆，更容易染上顏色。例如像浸過醬油一樣的最上層，就是被工匠染出來的褐紅色。", "大自然的紋路，加上工匠的巧思，讓冷冰冰的石頭，變成了一道讓人流口水的美食！"], "look": [["毛孔", "靠近看最上面的「豬皮」，小點的大小和距離都一樣嗎？"], ["層次", "從上往下看，顏色有什麼變化？哪幾層像肥肉，哪幾層像瘦肉？"], ["真假比一比", "你覺得哪個地方最像真正的肉？有沒有哪個地方，會讓你發現它是石頭？"]]}, {"name": "珊瑚魁星點斗盆景", "cat": "珍玩", "era": "清代", "tags": {"材質": {"金屬": 1, "寶石礦物": 2, "珊瑚": 3}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"神仙": 3, "盆景": 3, "星座": 3}, "造型": {"花盆造型": 2}, "工藝": {"圓雕": 2, "寶石鑲嵌": 3, "貴金屬鑲嵌": 3}, "吉祥寓意": {"獨佔鰲頭": 3}, "用色": {"彩色": 2}}, "no": "故雜001375", "kind": "珍玩", "text": ["古代的讀書人要通過很難的考試，才有機會做官。他們會向誰祈求考試順利呢？答案就是「魁（ㄎㄨㄟˊ）星」！傳說祂住在北斗七星的第一顆星，負責掌管人們的考試運。", "這件清代宮廷盆景的主角，就是用紅珊瑚雕成的魁星。祂右手高舉星斗，左手拿著梅花，一隻腳往後踢，代表祂正在為人們啟動考試的好運呢！祂的另一隻腳，站在傳說中的神奇大魚「鰲（ㄠˊ）魚」頭上，讓人想到成語「獨占鰲頭」。這句成語原本是指考中狀元，現在也用來形容得到第一名。", "仔細看，盆景裡沒有真正的花草，而是用了許多珍貴的材料：青白色的玉做成盆子，翠綠的翡翠雕成鰲魚，再裝飾上珍珠、水晶、琥珀和各種顏色的寶石。玉盆上的圖案，還帶著幸福和長壽的祝福。"], "look": [["鰲魚", "在波浪裡找找看，鰲魚的頭和尾巴分別在哪裡？"], ["玉盆的圖案", "盆子的外面用寶石排出了什麼圖案？有沒有找到動物或文字？"]]}, {"name": "鏤雕象牙雲龍紋套球", "cat": "珍玩", "era": "清代", "tags": {"材質": {"象牙": 3}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2, "宮廷": 3}, "主題：動物／植物／人物／景物": {"龍": 2, "神仙": 2, "幾何紋樣": 2, "庭園": 2}, "造型": {"球體": 2}, "工藝": {"高浮雕": 2, "鏤雕": 3}, "用色": {"白": 1, "棕": 1}}, "no": "中日雕000005", "kind": "珍玩", "text": ["俄羅斯娃娃可以一個一個打開，把裡面的小娃娃拿出來。這顆象牙球也是一層套著一層，卻完全不能拆開！它一共有二十三層，每一層都能轉動，但沒有一層拿得出來。最外層和葡萄柚差不多大，最裡面的一層卻只有綠豆那麼小。", "既然拆不開，裡面的球是怎麼放進去的呢？原來，它們本來就是同一塊象牙！工匠先把象牙磨成圓球，再往球心鑽出十四個洞。接著，把彎彎的鉤刀伸進洞裡，由內而外，一層一層慢慢切開。最後，再替每一層刻上不同的紋樣。", "球的下面還有一個瘦瘦高高的托座，上面雕著山水、樓閣和神仙人物，中間還藏著另一顆九層的小套球呢！這件作品來自十九世紀的廣東。當時，廣東工匠做的精緻象牙工藝品，不但會送進清代宮廷，還會賣到海外。"], "look": [["圓洞", "選一個圓洞往裡面看，你能看到幾層？越往裡面，洞口有什麼變化？"], ["龍", "除了大球的最外層，作品上還有哪些地方也雕了龍？"], ["托座", "從上往下看托座，找找看小套球在哪裡？你還能找到哪些裝飾紋樣？"]]}, {"name": "漢宮春曉 卷", "cat": "繪畫", "era": "明代", "tags": {"材質": {"絹": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"動物": 1, "人物": 3, "植物": 1, "建築": 3, "生活場景": 2, "畫中器物": 3}, "造型": {"手捲": 2}, "文字": {"題款": 1}, "工藝": {"繪畫": 1}, "關聯人物": {"乾隆皇帝": 2, "仇英": 3}, "用色": {"彩色": 2}}, "no": "故畫001038", "kind": "書畫", "text": ["春天的早晨，皇宮裡好熱鬧！有人彈琴、下棋，有人欣賞書畫，還有人照顧花草。這幅長長的畫卷，就像帶著我們在皇宮裡散步，穿過樹木和奇石，走進華麗的宮殿，看看宮中女子的生活。", "畫這幅畫的人，是明代畫家仇（ㄑㄧㄡˊ）英。他年輕時原本是個漆工，後來跟著當時很厲害的大畫家學畫，成為明代最有名的畫家之一。他畫得非常仔細，連欄杆、門牆和小小的人物，都一筆一筆畫得清清楚楚。", "「漢宮春曉」的意思是「漢代皇宮的春天早晨」，不過，這個名字並不是仇英自己取的。畫卷尾段有一位正在替妃子畫像的畫家，讓後來的人聯想到漢代畫家為王昭君畫像的故事。仇英當時真的想畫這個故事嗎？我們還不能確定。"], "look": [["宮中的活動", "除了彈琴和下棋，你還能找到哪些活動？選出你最想加入的一個吧！"], ["從右看到左", "畫卷要從右邊開始看。一路看過去，場景有什麼變化？"], ["最有名的一景", "找到正在替人畫像的畫家和妃子。他們旁邊的人都在做什麼呢？"]]}, {"name": "清明上河圖 卷", "cat": "繪畫", "era": "清代", "tags": {"材質": {"絹": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"動物": 1, "人物": 3, "植物": 1, "自然環境": 2, "建築": 2, "生活場景": 3}, "造型": {"手捲": 2}, "文字": {"題款": 1}, "工藝": {"繪畫": 1}, "關聯人物": {"乾隆皇帝": 3}, "用色": {"彩色": 2}}, "no": "故畫001110", "kind": "書畫", "text": ["清明節的時候，你會和家人一起掃墓，或是出門踏青嗎？大約九百年前的北宋，畫家張擇端以清明時節為題材，畫下了京城的熱鬧景象，這就是有名的「清明上河圖」。這幅畫非常受歡迎，後來有許多畫家也跟著畫出不同的版本。", "故宮的這一卷，是1736年由清代宮廷畫院的五位畫家合作完成的，所以稱為「清院本」。", "他們參考了從前的各種版本，又加入明清時代的生活趣事：街上有人演戲、表演特技，有猴子表演，還有人在擂台上比武呢！畫裡甚至出現了西洋風格的建築。", "所以，這幅畫的題材雖然來自宋代，畫裡的生活卻更接近明清時代。長長的畫卷裡藏著數不清的人物和故事，快來找找看，你最想去哪裡逛一逛？"], "look": [["精彩的表演", "找一找演戲、猴戲、特技和擂台，它們分別在哪裡？圍觀的人有什麼反應？"], ["最有名的一景", "熱鬧的大橋是所有〈清明上河圖〉都必備的一景！觀察看看，橋上和橋下的人，各自在忙些什麼？"], ["西洋風格的建築", "哪一棟房子看起來和其他房子不一樣？哪裡不一樣？"]]}, {"name": "谿山行旅圖 軸", "cat": "繪畫", "era": "北宋", "tags": {"材質": {"絹": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"驢": 2, "人物": 2, "山水": 3, "自然環境": 2, "生活場景": 1, "商隊": 3}, "造型": {"立軸": 2}, "文字": {"題款": 3}, "工藝": {"繪畫": 1}, "關聯人物": {"范寬": 3}, "用色": {"綠": 1, "黑": 1}}, "no": "故畫000826", "kind": "書畫", "text": ["看到這幅畫，你最先注意到什麼？是不是那座又高又大的山？細細的瀑布，從山間直直落下。再往下看，才會發現一隊小小的旅人和驢子，正匆匆趕路。和他們比起來，大山顯得更加雄偉了！", "這幅了不起的畫，相傳是北宋畫家范寬的作品。范寬認為大自然是最好的老師，所以住進山裡，常常一坐就是一整天，仔細觀察山林和雲霧的變化。細看山下的大岩石，那粗糙的質地就和他家鄉黃土高原一帶的山石很像呢！", "可是，大家一直找不到能證明作者身分的證據。直到1958年，故宮的研究人員仔細查看這幅畫時，才在右下角的樹葉之間，發現了小小的「范寬」兩個字！後來的畫家，常把名字寫在畫面空白的地方，范寬的名字卻藏在樹葉裡，難怪過了九百多年才被發現。你也來找找看吧！"], "look": [["趕路的隊伍", "隊伍裡有幾個人、幾頭驢子？驢子的背上載著什麼？"], ["藏在樹林裡的房子", "在樹林中找找看，哪裡露出了一點點屋頂？"], ["畫家的簽名", "范寬把他的簽名藏在右下角的樹葉間，你能指出在哪裡嗎？"]]}, {"name": "富春山居圖 卷", "cat": "繪畫", "era": "元代", "tags": {"材質": {"紙": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"動物": 1, "人物": 1, "山水": 3, "建築": 1}, "造型": {"手捲": 2}, "文字": {"題款": 1}, "工藝": {"繪畫": 1}, "關聯人物": {"乾隆皇帝": 2, "黃公望": 3}, "用色": {"黑": 1}}, "no": "故畫001016", "kind": "書畫", "text": ["元代畫家黃公望快八十歲時，和師弟鄭無用一起來到富春山。他為師弟畫下這裡的風景，但黃公望並沒有馬上畫完，而是花了三、四年斷斷續續添上幾筆，才畫出這幅長長的「富春山居圖」。畫裡有連綿的山脈、平緩的河岸，以及變化多端的植被，慢慢看過去，就像坐著船欣賞兩岸的風景。", "大約三百年後，這幅畫遇上了大災難！一位收藏家太喜歡它，過世前竟然要人把畫燒掉，想帶著它一起離開。幸好，他的姪子趕緊把畫從火裡搶救出來，可是畫已經斷成了兩段，現在故宮收藏的是比較長的那一段。", "仔細看畫卷最右邊的開頭，有三塊長長的橢圓形，顏色跟旁邊不太一樣。那裡就是被火燒壞的地方，後來的人把破洞補好，再添上幾筆，讓畫面重新連接起來。這些小小的痕跡，悄悄記錄了這幅畫驚險的過去呢！"], "look": [["修補的痕跡", "比一比深色橢圓形裡面和外面的山石，顏色和筆觸有什麼不同？"], ["山的形狀", "從右邊慢慢看到左邊，山的形狀和高低有什麼變化？"]]}, {"name": "調良圖", "cat": "繪畫", "era": "元代", "tags": {"材質": {"紙": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"馬": 3, "人物": 2}, "造型": {"冊頁": 2}, "文字": {"題款": 1}, "工藝": {"繪畫": 1}, "關聯人物": {"乾隆皇帝": 2, "趙孟頫": 3}, "用色": {"黑": 1}}, "no": "故畫001236N000000008", "kind": "書畫", "text": ["風看不見，也摸不著，要怎麼把它畫出來呢？元代畫家趙孟頫（ㄈㄨˇ）的這幅畫，就讓我們「看見」了風！畫裡有一個人和一匹馬，站在強風之中。馬的鬃（ㄗㄨㄥ）毛和尾巴被吹得飛了起來，人的鬍鬚和衣袖也跟著飄揚。看著看著，好像真的聽見大風呼呼吹過的聲音呢！", "畫裡的人，是古代負責照顧和訓練馬匹的官員。「調（ㄊㄧㄠˊ）良」這個名字，就有把馬兒訓練得溫馴聽話的意思。", "趙孟頫很擅長畫馬。在這幅畫裡，他沒有塗上鮮豔的顏色，只用細細的墨線，就畫出了生動的人和馬，這種畫法叫作「白描」。雖然看起來很簡單，卻給人清新、自然的感覺。"], "look": [["風的方向", "風是從哪一邊吹來的？你從哪些地方看出來？"], ["線條", "比一比馬的鬃毛、身軀和尾巴，明明都是黑色，但畫家做出很不一樣的質地呢！他用的筆觸有什麼不同？"]]}, {"name": "書黃州寒食帖 卷", "cat": "書法", "era": "北宋", "tags": {"材質": {"紙": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"生活場景": 2}, "造型": {"手捲": 2}, "文字": {"行草書": 3}, "工藝": {"書法": 1}, "關聯人物": {"乾隆皇帝": 3, "蘇軾": 3}, "用色": {"黑": 1}}, "no": "購書001001", "kind": "書畫", "text": ["心情不好的時候，你寫出來的字會和平常不一樣嗎？", "北宋文學家蘇東坡，因為被人指控寫文章諷刺皇帝，被派到偏遠的黃州。他到黃州第三年的寒食節（古人在這天不生火煮飯，只吃冷的食物），雨下個不停，江水好像快要流進屋裡，小小的房子就像一艘漁船。廚房裡只有冷冷的菜，連燒火用的蘆葦都是濕的。他又難過又無奈，寫下了兩首詩，後來再把詩寫成這件書法。", "仔細看，他的心情好像都跑進字裡了！開頭的字比較小，後來越寫越大，有的字歪歪斜斜，有的筆畫還拉得長長的。", "這件書法流傳了九百多年，許多人稱讚它是蘇東坡寫得最好的作品。"], "look": [["字的大小", "從右邊開始看，字從哪裡開始變大？找出你覺得最大的一個字。"], ["長長的一筆", "找找看哪些字最後一筆被拉得特別長？（四個字）"], ["寫錯字怎麼辦", "蘇東坡也會寫錯字！找找看，哪兩個字的旁邊點了小點，表示「這個字不要」？（兩個字）"]]}, {"name": "蘭亭序 墨拓本冊", "cat": "書法", "era": "東晉", "tags": {"材質": {"紙": 2}, "器用": {"字畫": 2}, "使用場合": {"觀賞": 1}, "主題：動物／植物／人物／景物": {"宴飲": 3}, "造型": {"冊頁": 2}, "文字": {"行書": 3}, "工藝": {"墨拓": 2}, "關聯人物": {"王羲之": 3}, "用色": {"黑": 1}}, "no": "贈拓000348", "kind": "書畫", "text": ["一千六百多年前的春天，東晉書法家王羲（ㄒㄧ）之和四十多位朋友在一個名叫蘭亭的地方聚會，一邊喝酒，一邊作詩。王羲之寫了一篇文章記錄這次聚會，這就是有名的〈蘭亭序〉。", "相隔聚會兩百多年後，唐代的皇帝唐太宗非常喜歡這件作品，喜歡到找來許多書法家模仿王羲之的字跡照著寫，甚至還讓人把歐陽詢（ㄒㄩㄣˊ）寫的版本刻在石頭上呢！然而王羲之的真跡，此後再也沒有人見過了。因此有傳說真跡是被唐太宗帶進墳墓裡陪葬了。", "後來，許多人想學習這些字，就在刻石上鋪紙、拍墨，把字印下來，這就叫作「拓（ㄊㄚˋ）本」。其他書法家寫的版本，也有些被刻在石頭上，再被人們拓印下來。", "這本冊子收了兩種〈蘭亭序〉：「定武本」一般認為來自歐陽詢的版本，因為刻石在定武這個地方發現而得名；另一種則是唐代書法家褚（ㄔㄨˇ）遂良的版本。"], "look": [["黑底白字", "平常寫字是白紙黑字，這件為什麼相反？哪些地方原本是石頭上凹下去的部分？"], ["不一樣的「之」", "文章裡有很多個「之」字，找出三個比一比，它們的寫法一樣嗎？"], ["兩種版本", "這本冊子收了兩種〈蘭亭序〉。選一個相同的字比比看，哪裡像？哪裡不像？"]]}, {"name": "三彩馬球仕女俑", "cat": "瓷器", "era": "唐代", "tags": {"材質": {"陶": 3}, "器用": {"陪葬品": 3}, "使用場合": {"墓葬": 3}, "主題：動物／植物／人物／景物": {"馬": 3, "人物": 3, "運動": 3}, "造型": {"馬造型": 2, "人物造型": 3}, "工藝": {"捏塑": 2, "釉彩": 2}, "用色": {"綠": 2, "白": 2, "棕": 2, "黃": 2}}, "no": "購瓷000134", "kind": "陶瓷", "text": ["你看過騎在馬背上打球的比賽嗎？一千多年前的唐代，就流行一種從波斯傳來的運動，叫作「馬球」。兩隊選手騎著馬奔跑，用球桿搶球，很受貴族歡迎。這位女子也正在打馬球！她把頭髮高高梳成雙髻（ㄐㄧˋ），穿著窄袖長衫、長褲和短靴，活動起來很方便。她轉過身，頭微微向前，左手像在拉韁（ㄐㄧㄤ）繩，右手像要揮桿擊球。唐代人欣賞健康有活力的女性，女子也會參加各種騎馬活動。", "這件作品是用陶土做的，它的表面被塗上一層光亮的彩色釉（ㄧㄡˋ），因為唐代的用色多以黃、褐、綠三色為主，所以被泛稱為「三彩」。不過，「三彩」可不一定只有三種顏色喔！", "「俑（ㄩㄥˇ）」是古代放進墳墓裡，陪伴主人的人像或動物像。唐代有重視葬禮的風俗，有錢人家會準備許多像這樣華麗又生動的俑，希望墓主人在死後世界也能享受娛樂。"], "look": [["釉色", "數數看，作品上一共有幾種顏色的釉？哪一種顏色用得最多？"], ["打球的動作", "看看她的左手和右手，如果手上有東西，會是什麼？試著擺出一樣的姿勢！"], ["馬兒", "馬呈現怎樣的姿態呢？牠看起來正在奔跑，還是準備出發？"]]}, {"name": "定窯 白瓷嬰兒枕", "cat": "瓷器", "era": "北宋", "tags": {"材質": {"瓷": 2}, "器用": {"擺件": 2, "枕頭": 3}, "使用場合": {"日用": 2, "陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"人物": 3}, "造型": {"長方體": 1, "人物造型": 3}, "文字": {"御製詩": 3}, "工藝": {"模印": 2}, "吉祥寓意": {"多子多孫": 3}, "關聯人物": {"乾隆皇帝": 3}, "用色": {"白": 2}}, "no": "故瓷004923", "kind": "陶瓷", "text": ["你的枕頭是不是軟綿綿的？這個宋代的枕頭，卻是硬邦邦的瓷器！", "枕頭做成小男孩趴在床上的樣子，他低低平平的背，就是放頭的地方。小男孩把頭側靠在交疊的手上，眼睛亮亮的，嘴巴微微張開，好像對什麼東西很好奇。他穿著長衣、長褲和背心，衣服上還有精緻的紋樣，看起來就像富貴人家的孩子。這樣可愛的造型，可能也帶著希望家裡多子多孫的祝福。", "這個枕頭來自宋代有名的「定窯」。「窯（ㄧㄠˊ）」是燒製陶瓷器的地方，而定窯尤以做出白色的瓷器知名。枕頭裡還藏著一個小祕密！它的裡面是空心的，有一小塊泥塊在裡頭，所以在移動時，會發出叮叮的聲音呢！", "這件在宋代製作的枕頭，在六百年後成為清代皇帝的收藏。乾隆皇帝還為它題了一首詩呢！找找看，詩在哪裡？"], "look": [["手裡的東西", "放大看看，小男孩的右手拿著東西呢，那是什麼？"], ["衣服的紋樣", "背心的前面、背後和長衣的下擺，花紋都一樣嗎？找找看有哪些圖案。"]]}, {"name": "鬥彩雞缸杯", "cat": "瓷器", "era": "明代", "tags": {"材質": {"瓷": 2}, "器用": {"飲器": 3}, "使用場合": {"日用": 2}, "主題：動物／植物／人物／景物": {"雞": 3, "植物": 1}, "造型": {"圈足": 1, "杯碗": 2}, "工藝": {"鬥彩": 3}, "吉祥寓意": {"天倫和樂": 3}, "關聯人物": {"成化皇帝": 3}, "用色": {"彩色": 2}}, "no": "故瓷005192", "kind": "陶瓷", "text": ["小小的杯子上，有一家子雞正在找東西吃！母雞低下頭，正要啄（ㄓㄨㄛˊ）起一隻小蟲；公雞也陪在一旁，小雞們張開翅膀，開心地跳來跳去。旁邊還有花朵、蘭草和石頭，就像一座熱鬧的小花園。這樣溫馨的畫面，就像一家人快樂地在一起，共享天倫之樂。", "這個杯子是五百多年前，明代成化皇帝請工匠製作的。它的做法有點像畫著色本：工匠先用藍色畫出輪廓，把杯子燒好以後，再填上各種鮮豔的顏色，放進窯裡再燒一次。這種用到多彩釉（ㄧㄡˋ）色的做法叫作「鬥彩」。", "別看它小小一個，一百多年後，雞缸杯已經非常有名，據說一對就值十萬錢！到了清代，乾隆皇帝也很珍惜它，還特別請人製作漂亮的盒子來收藏呢！"], "look": [["雞的一家", "杯子上有兩個場景，每個場景裡各有幾隻小雞？公雞和母雞的樣子有什麼不同？"], ["鬥彩", "因為有些顏色是第二次燒造時才填上的，所以可以看到顏色分層「浮在上面」的效果。仔細觀察，你覺得哪個顏色是最後畫上的呢？"]]}, {"name": "青花朵蓮梵文勺", "cat": "瓷器", "era": "明代", "tags": {"材質": {"瓷": 2, "木": 2}, "器用": {"食器": 3, "擺件": 2}, "使用場合": {"陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"鵝": 3, "蓮花": 2, "花草紋": 2}, "造型": {"鵝造型": 2, "長勺": 3}, "文字": {"梵文": 3}, "工藝": {"青花": 3}, "吉祥寓意": {"佛庇護吉祥": 3}, "關聯人物": {"永樂皇帝": 3, "乾隆皇帝": 3}, "用色": {"白": 1, "藍": 2}}, "no": "故瓷016761", "kind": "陶瓷", "text": ["這支長長的大杓（ㄕㄠˊ）子，已經有六百歲了！它的外面畫著二十四朵藍色的蓮花，這種在白瓷上用藍色釉（ㄧㄡˋ）料繪圖的瓷器，叫作「青花瓷」。", "再看看杓子裡面，寫著許多像圖案一樣的文字，從中心一圈一圈向外排開。這是古代印度的文字「梵（ㄈㄢˋ）文」，每一個字都代表一位佛或菩薩。把它們寫在杓子上，有希望受到保佑、平安吉祥的意思。", "這支杓子是明代永樂年間，由專門替皇宮燒製瓷器的「官窯」製作的。據目前所知，完整流傳下來的只有這一件，非常珍貴！三百多年後，清代的乾隆皇帝還特別請人為它製作木頭底座，雕成一隻鵝坐在荷葉上的樣子，連羽毛和葉子的紋路，都刻得清清楚楚呢！"], "look": [["一圈一圈的文字", "杓子裡面的梵文一共有幾圈？從中心往外，每一圈的字數有什麼變化？"], ["鵝形底座", "找到鵝的眼睛、羽毛和腳蹼。牠坐著的荷葉，邊緣是什麼樣子？"]]}, {"name": "青花五彩百鹿尊", "cat": "瓷器", "era": "明代", "tags": {"材質": {"瓷": 2}, "器用": {"水器": 3}, "使用場合": {"日用": 2}, "主題：動物／植物／人物／景物": {"鹿": 3, "花草紋": 2, "自然環境": 1}, "造型": {"圓柱體": 1, "圈足": 1}, "工藝": {"鬥彩": 3, "青花": 2}, "吉祥寓意": {"受天百祿": 3}, "關聯人物": {"萬曆皇帝": 3}, "用色": {"彩色": 2}}, "no": "故瓷012030", "kind": "陶瓷", "text": ["這件瓷器名叫「百鹿圖尊」，上面真的有一百隻鹿嗎？有人仔細數過，一共有八十九隻！原來，「百」不一定是剛好一百，也可以用來形容數量很多。", "這些鹿生活在樹林、草叢和岩石之間，天空還飄著雲朵，看起來熱鬧極了。", "為什麼要畫這麼多鹿呢？因為「鹿」和「祿」的讀音一樣。「祿（ㄌㄨˋ）」原本是指古代官員的薪水，也有福氣的意思。所以，畫上滿滿的鹿，就像在祝福人得到滿滿的福氣！", "這件作品是四百多年前，明代萬曆年間製作的。工匠用紅色、綠色、褐色和藍色等顏色，畫出繽紛的圖案，因此這種使用多種釉（ㄧㄡˋ）色的技術被稱作「五彩」。在萬曆年間，像這樣色彩鮮豔的瓷器非常流行呢！"], "look": [["鹿的數量", "公鹿頭上有角，母鹿則沒有。繞一圈看看，你能數出分別有幾隻嗎？"], ["鹿的顏色", "這些鹿有哪些顏色和花紋？哪一種最多？"], ["瓶口附近", "在鹿群上方找找看，除了花朵，還畫了哪一種水果？"]]}, {"name": "汝窯 青瓷蓮花式溫碗", "cat": "瓷器", "era": "北宋", "tags": {"材質": {"瓷": 2}, "器用": {"飲器": 3}, "使用場合": {"日用": 2}, "主題：動物／植物／人物／景物": {"蓮花": 3}, "造型": {"圈足": 1, "蓮花造型": 2, "杯碗": 2}, "工藝": {"支燒": 2, "開片": 3}, "用色": {"藍": 1}}, "no": "故瓷016929", "kind": "陶瓷", "text": ["天氣冷的時候，要怎麼讓溫熱的飲料不會很快變涼呢？宋代人有個好辦法：先在大碗裡倒進溫水，再把裝酒的壺放進碗裡，就能讓酒保持溫暖。這種用途的碗被叫作「溫碗」。", "這件溫碗的碗口像波浪一樣彎彎曲曲，從上面往下看，就像一朵正在綻放的蓮花。它來自北宋有名的「汝（ㄖㄨˇ）窯」，這座窯場以美麗的釉（ㄧㄡˋ）色聞名。這件溫碗的釉色藍中帶青，好像雨後放晴的天空，局部還微微帶有粉色的光澤。", "碗的表面布滿細細紋路，看起來好像裂開了，但其實並沒有破掉！那是瓷器燒製後自然形成的紋路，叫作「開片」。再把碗翻過來，底部有五個像芝麻一樣小的點。那是燒製時，用細小的支架把碗撐起來，所留下的痕跡。汝窯的瓷器經過一千年流傳，現在世界上已經不足一百件了。而像這樣的蓮花式溫碗，甚至只剩這一件，非常珍貴！"], "look": [["花瓣", "從上面往下看，這朵「蓮花」一共有幾片花瓣？"], ["釉色", "你會怎麼描述這樣的釉色呢？試著從不同角度觀察，有沒有看到隱約的粉色光澤？"], ["開片", "細細的紋路是朝同一個方向，還是互相交錯？"]]}, {"name": "褐釉陶犬", "cat": "瓷器", "era": "漢代", "tags": {"材質": {"陶": 3}, "器用": {"陪葬品": 3}, "使用場合": {"墓葬": 3}, "主題：動物／植物／人物／景物": {"狗": 3}, "造型": {"狗造型": 2}, "工藝": {"捏塑": 2, "釉彩": 2}, "用色": {"棕": 2}}, "no": "購瓷000061", "kind": "陶瓷", "text": ["看，這裡坐著一隻小狗！牠伸長了脖子，耳朵大大的，身體和尾巴卻短短的，模樣真可愛。牠的嘴巴微微張開，露出上下兩排犬齒，看起來好像有點兇。不過，如果你從比較高的角度看牠，會發現這隻小狗好像在對你微笑呢！", "這隻小狗是大約兩千年前，漢代人用陶土做成的，表面還有一層褐色的釉（ㄧㄡˋ）。「釉」就像替陶器穿上一件光亮的外衣。", "為什麼要做一隻陶土小狗呢？因為漢代人相信，人過世以後，還會在另一個世界繼續生活。所以，他們會用陶土做出動物、房子和各種日常用品，放進墳墓裡陪伴過世的人。都說「狗是人類忠心的朋友」，不管是兩千年前還是今天，這件事都沒有改變呢！"], "look": [["姿勢和表情", "看看牠的耳朵、眼睛和坐姿，你覺得牠現在的心情怎麼樣？"], ["身體比例", "和真正的狗比一比，這隻陶犬的哪些部位特別長、特別大，或特別短？"]]}, {"name": "霽青描金游魚轉心瓶", "cat": "瓷器", "era": "清代", "tags": {"材質": {"瓷": 2}, "器用": {"擺件": 2}, "使用場合": {"陳設賞玩": 2}, "主題：動物／植物／人物／景物": {"魚": 3, "蓮花": 2, "幾何紋樣": 2, "花草紋": 2}, "造型": {"圓柱體": 1, "圈足": 1}, "工藝": {"鏤雕": 3, "釉彩": 2, "開光": 2, "轉心": 3}, "關聯人物": {"乾隆皇帝": 3}, "用色": {"金": 2, "綠": 1, "白": 1, "藍": 2, "紅": 1}}, "no": "故瓷017646", "kind": "陶瓷", "text": ["快看，花瓶裡有金魚在游泳！這件作品叫作「轉心瓶」，是由裡外兩層瓶子套在一起做成的。外層是深藍色，畫滿了華麗的金色花紋，瓶身上還開了四道可以看到裡層的小窗子，稱為「開光」。裡層的瓶子上畫著金魚、水草和落花，淺淺的青綠色背景，就像清澈的湖水。", "只要握住瓶子的脖子輕輕轉動，裡層就會跟著轉，金魚便一隻接著一隻，從窗前游過去，好像在看一部小小的動畫！欣賞的人可以一邊用手轉動，一邊靠近看清楚每個細節，享受把玩的樂趣。", "這種巧妙的技術，是清代官窯在乾隆皇帝的指示下，花了很長的時間才研究出來的。名字裡的「霽（ㄐㄧˋ）青」，是指外層深藍色的釉；「描金」，則是用金色畫上花紋。現在，你能從它長長的名字裡，猜出每個詞的意思了嗎？"], "look": [["裡層的金魚", "從開光看進去，你能看到幾隻金魚？牠們往哪個方向游？"], ["金色的花紋", "從瓶口到瓶底，你能找到幾種不同的金色花紋？"]]}], "parents": {"材質": {"金屬": null, "銅合金": "金屬", "金絲": "金屬", "玉石礦物": null, "玉": "玉石礦物", "寶石礦物": "玉石礦物", "綠松石": "寶石礦物", "動物材料": null, "珊瑚": "動物材料", "象牙": "動物材料", "陶瓷": null, "陶": "陶瓷", "瓷": "陶瓷", "書畫材料": null, "絹": "書畫材料", "紙": "書畫材料", "木": null}, "器用": {"禮器": null, "飲食器": null, "食器": "飲食器", "蒸煮器": "食器", "飲器": "飲食器", "水器": null, "兵器": null, "陳設裝飾": null, "擺件": "陳設裝飾", "裝飾": "陳設裝飾", "寢具": null, "枕頭": "寢具", "字畫": null, "陪葬品": null}, "使用場合": {"禮儀祭祀": null, "墓葬": null, "日用": null, "陳設賞玩": null, "觀賞": null, "宮廷": null}, "主題：動物／植物／人物／景物": {"動物": null, "神獸": "動物", "龍": "神獸", "鳳": "神獸", "夔龍": "龍", "鳥": "動物", "雞": "鳥", "鵝": "鳥", "獸類": "動物", "牛": "獸類", "犀牛": "牛", "鹿": "獸類", "象": "獸類", "虎": "獸類", "馬": "獸類", "驢": "獸類", "狗": "獸類", "魚": "動物", "昆蟲": "動物", "蟈蟈": "昆蟲", "蝗蟲": "昆蟲", "人物": null, "神仙": "人物", "植物": null, "蓮花": "植物", "白菜": "植物", "食物": null, "蔬菜": "食物", "肉": "食物", "紋飾": null, "幾何紋樣": "紋飾", "花草紋": "紋飾", "面紋": "紋飾", "獸面紋": "面紋", "神祖面紋": "面紋", "景物": null, "山水": "景物", "自然環境": "景物", "建築": "景物", "庭園": "景物", "盆景": "景物", "生活場景": null, "宴飲": "生活場景", "運動": "生活場景", "商隊": "生活場景", "星座": null, "畫中器物": null}, "造型": {"幾何形體": null, "圓形": "幾何形體", "圓柱體": "幾何形體", "長方體": "幾何形體", "球體": "幾何形體", "扁片狀": "幾何形體", "足部": null, "圈足": "足部", "三足": "足部", "四足": "足部", "像生造型": null, "動物造型": "像生造型", "牛造型": "動物造型", "馬造型": "動物造型", "鵝造型": "動物造型", "狗造型": "動物造型", "走獸造型": "動物造型", "人物造型": "像生造型", "植物造型": "像生造型", "蔬菜造型": "植物造型", "蓮花造型": "植物造型", "食物造型": "像生造型", "肉塊造型": "食物造型", "花盆造型": "像生造型", "器形": null, "杯碗": "器形", "長勺": "器形", "書畫形制": null, "手捲": "書畫形制", "立軸": "書畫形制", "冊頁": "書畫形制"}, "文字": {"銘文": null, "族徽": "銘文", "書體": null, "鳥蟲書": "書體", "梵文": "書體", "行書": "書體", "行草書": "書體", "附加文字": null, "題款": "附加文字", "御製詩": "題款"}, "工藝": {"雕刻": null, "浮雕": "雕刻", "高浮雕": "浮雕", "淺浮雕": "浮雕", "圓雕": "雕刻", "鏤雕": "雕刻", "俏色": "雕刻", "鑲嵌": null, "寶石鑲嵌": "鑲嵌", "貴金屬鑲嵌": "鑲嵌", "成形": null, "捏塑": "成形", "模印": "成形", "釉彩": null, "鬥彩": "釉彩", "青花": "釉彩", "開光": null, "轉心": null, "燒造": null, "支燒": "燒造", "開片": "燒造", "沁染": null, "繪畫": null, "書法": null, "墨拓": "書法"}, "吉祥寓意": {"家庭相關": null, "多子多孫": "家庭相關", "天倫和樂": "家庭相關", "功名福祿": null, "獨佔鰲頭": "功名福祿", "受天百祿": "功名福祿", "平安守護": null, "佛庇護吉祥": "平安守護", "如虎添翼": "平安守護", "祛邪": "平安守護"}, "關聯人物": {"皇帝": null, "周宣王": "皇帝", "永樂皇帝": "皇帝", "成化皇帝": "皇帝", "萬曆皇帝": "皇帝", "乾隆皇帝": "皇帝", "書畫家": null, "王羲之": "書畫家", "范寬": "書畫家", "蘇軾": "書畫家", "趙孟頫": "書畫家", "黃公望": "書畫家", "仇英": "書畫家", "王公貴族": null, "毛公": "王公貴族", "蔡侯產": "王公貴族"}, "用色": {"金屬": null, "金": null, "綠": null, "白": null, "棕": null, "黑": null, "黃": null, "藍": null, "紅": null, "彩色": null}}, "facets": ["材質", "器用", "使用場合", "主題：動物／植物／人物／景物", "造型", "文字", "工藝", "吉祥寓意", "關聯人物", "用色"], "allow": ["材質|寶石礦物", "材質|陶", "器用|飲食器", "器用|食器", "器用|飲器", "器用|水器", "器用|兵器", "器用|陪葬品", "使用場合|禮儀祭祀", "使用場合|墓葬", "使用場合|日用", "使用場合|宮廷", "主題：動物／植物／人物／景物|神獸", "主題：動物／植物／人物／景物|龍", "主題：動物／植物／人物／景物|鳳", "主題：動物／植物／人物／景物|夔龍", "主題：動物／植物／人物／景物|鳥", "主題：動物／植物／人物／景物|獸類", "主題：動物／植物／人物／景物|牛", "主題：動物／植物／人物／景物|鹿", "主題：動物／植物／人物／景物|馬", "主題：動物／植物／人物／景物|魚", "主題：動物／植物／人物／景物|神仙", "主題：動物／植物／人物／景物|蓮花", "主題：動物／植物／人物／景物|食物", "主題：動物／植物／人物／景物|花草紋", "主題：動物／植物／人物／景物|面紋", "主題：動物／植物／人物／景物|山水", "主題：動物／植物／人物／景物|自然環境", "主題：動物／植物／人物／景物|建築", "主題：動物／植物／人物／景物|生活場景", "造型|動物造型", "造型|人物造型", "造型|器形", "造型|杯碗", "文字|銘文", "文字|書體", "文字|題款", "文字|御製詩", "工藝|高浮雕", "工藝|淺浮雕", "工藝|鏤雕", "工藝|俏色", "工藝|鑲嵌", "工藝|寶石鑲嵌", "工藝|貴金屬鑲嵌", "工藝|捏塑", "工藝|鬥彩", "工藝|青花", "工藝|沁染", "吉祥寓意|家庭相關", "吉祥寓意|多子多孫", "吉祥寓意|功名福祿", "吉祥寓意|平安守護", "關聯人物|乾隆皇帝", "關聯人物|蘇軾"], "noq": ["材質|金屬", "材質|銅合金", "材質|金絲", "材質|玉石礦物", "材質|玉", "材質|綠松石", "材質|動物材料", "材質|珊瑚", "材質|象牙", "材質|陶瓷", "材質|陶", "材質|瓷", "材質|書畫材料", "材質|絹", "材質|紙", "材質|木", "器用|禮器", "器用|蒸煮器", "器用|陳設裝飾", "器用|擺件", "器用|裝飾", "器用|寢具", "器用|枕頭", "器用|字畫", "使用場合|墓葬", "使用場合|陳設賞玩", "使用場合|觀賞", "主題：動物／植物／人物／景物|動物", "主題：動物／植物／人物／景物|夔龍", "主題：動物／植物／人物／景物|雞", "主題：動物／植物／人物／景物|鵝", "主題：動物／植物／人物／景物|犀牛", "主題：動物／植物／人物／景物|象", "主題：動物／植物／人物／景物|虎", "主題：動物／植物／人物／景物|驢", "主題：動物／植物／人物／景物|狗", "主題：動物／植物／人物／景物|昆蟲", "主題：動物／植物／人物／景物|蟈蟈", "主題：動物／植物／人物／景物|蝗蟲", "主題：動物／植物／人物／景物|人物", "主題：動物／植物／人物／景物|植物", "主題：動物／植物／人物／景物|白菜", "主題：動物／植物／人物／景物|蔬菜", "主題：動物／植物／人物／景物|肉", "主題：動物／植物／人物／景物|紋飾", "主題：動物／植物／人物／景物|幾何紋樣", "主題：動物／植物／人物／景物|花草紋", "主題：動物／植物／人物／景物|獸面紋", "主題：動物／植物／人物／景物|神祖面紋", "主題：動物／植物／人物／景物|景物", "主題：動物／植物／人物／景物|自然環境", "主題：動物／植物／人物／景物|庭園", "主題：動物／植物／人物／景物|盆景", "主題：動物／植物／人物／景物|宴飲", "主題：動物／植物／人物／景物|運動", "主題：動物／植物／人物／景物|商隊", "主題：動物／植物／人物／景物|星座", "主題：動物／植物／人物／景物|畫中器物", "造型|幾何形體", "造型|圓形", "造型|圓柱體", "造型|長方體", "造型|球體", "造型|扁片狀", "造型|足部", "造型|圈足", "造型|三足", "造型|四足", "造型|像生造型", "造型|牛造型", "造型|馬造型", "造型|鵝造型", "造型|狗造型", "造型|走獸造型", "造型|植物造型", "造型|蔬菜造型", "造型|蓮花造型", "造型|食物造型", "造型|肉塊造型", "造型|花盆造型", "造型|器形", "造型|杯碗", "造型|長勺", "造型|書畫形制", "造型|手捲", "造型|立軸", "造型|冊頁", "文字|族徽", "文字|鳥蟲書", "文字|梵文", "文字|行書", "文字|行草書", "文字|附加文字", "工藝|雕刻", "工藝|浮雕", "工藝|淺浮雕", "工藝|圓雕", "工藝|鑲嵌", "工藝|成形", "工藝|捏塑", "工藝|模印", "工藝|釉彩", "工藝|開光", "工藝|轉心", "工藝|燒造", "工藝|支燒", "工藝|開片", "工藝|繪畫", "工藝|書法", "工藝|墨拓", "吉祥寓意|天倫和樂", "吉祥寓意|獨佔鰲頭", "吉祥寓意|受天百祿", "吉祥寓意|佛庇護吉祥", "吉祥寓意|如虎添翼", "吉祥寓意|祛邪", "關聯人物|皇帝", "關聯人物|周宣王", "關聯人物|永樂皇帝", "關聯人物|成化皇帝", "關聯人物|萬曆皇帝", "關聯人物|書畫家", "關聯人物|王羲之", "關聯人物|范寬", "關聯人物|趙孟頫", "關聯人物|黃公望", "關聯人物|仇英", "關聯人物|王公貴族", "關聯人物|毛公", "關聯人物|蔡侯產", "用色|金屬", "用色|金", "用色|綠", "用色|白", "用色|棕", "用色|黑", "用色|黃", "用色|藍", "用色|紅", "用色|彩色"], "luck": ["家庭相關", "多子多孫", "平安守護", "功名福祿"], "removed": ["材質|金絲", "用色|金", "器用|禮器"]};
+const O=D.objects,PAR=D.parents,FAC=D.facets,N=O.length,TH=FAC.find(f=>f.startsWith('主題'));
+const COL={銅器:'#4a6b57',玉器:'#23805f',珍玩:'#b0483a',繪畫:'#6a4c93',書法:'#3b3f46',瓷器:'#1d4e89'};
+const fn=f=>f.startsWith('主題')?'主題':f;
+const VIS={主題:9,造型:8,文字:7,工藝:6,器用:5,吉祥寓意:4,使用場合:3,關聯人物:2.5,用色:2,材質:2};
+const ON=new Set(D.allow);
+let E,B;
+const K=(f,t)=>f+'|'+t,depth=(f,t)=>{let d=0;while(PAR[f]&&PAR[f][t]){t=PAR[f][t];d++}return d};
+const NQ=new Set(D.noq),LUCK=new Set(D.luck),lab=t=>LUCK.has(t)?'吉祥寓意':t,full=t=>LUCK.has(t)?`吉祥寓意（${t}）`:t;
+function build(){ // 展開上位詞：大類取底下最明顯的詞
+  E=O.map(o=>{const m=new Map();for(const f in o.tags)for(const t in o.tags[f]){const s=o.tags[f][t];const put=(x,ex)=>{const k=K(f,x),c=m.get(k);if(!ON.has(k))return;if(!c)m.set(k,{f,t:x,s,ex});else{c.s=Math.max(c.s,s);c.ex=c.ex||ex}};put(t,true);let p=(PAR[f]||{})[t];while(p){put(p,false);p=(PAR[f]||{})[p]}}return m});
+  B=O.map(()=>[]);for(let a=0;a<N;a++)for(let b=a+1;b<N;b++){const l=[];for(const[k,x]of E[a]){const y=E[b].get(k);if(y&&Math.min(x.s,y.s)>=2&&Math.max(x.s,y.s)===3)l.push(k)}B[a][b]=B[b][a]=l}
+}
+const cat=i=>O[i].cat;
+function counts(q){const c={};q.forEach(i=>c[cat(i)]=(c[cat(i)]||0)+1);return c}
+function catBad(q){const c=counts(q),v=Object.values(c);const three=Object.keys(c).find(k=>c[k]>2);if(three)return three+'最多選兩件';if(q.length===4&&v.length===2)return '不能剛好兩類各兩件';return ''}
+function mids(q){if(q.length<3)return[];const c={};q.forEach(i=>{for(const[k,x]of E[i])if(x.s>=2)c[k]=(c[k]||0)+1});return Object.keys(c).filter(k=>c[k]>=3)}
+function shared(a,b,M){const l=[...B[a][b]];for(const k of M){if(l.includes(k))continue;const x=E[a].get(k),y=E[b].get(k);if(x&&y&&x.s>=2&&y.s>=2)l.push(k)}return l.some(k=>!NQ.has(k))?l:[]} // 沒有提問句的詞不能單獨成立
+function linkInfo(a,b,M){ // 已有細的共同點，就不再列它的上位詞
+  let ks=shared(a,b,M),l=ks.map(k=>{const x=E[a].get(k),y=E[b].get(k);return{k,f:x.f,t:x.t,sa:x.s,sb:y.s,score:(x.s+y.s-3)*10+(x.ex&&y.ex?6:0)+depth(x.f,x.t)*2+(VIS[fn(x.f)]||0)}});
+  const hasQ=l.filter(u=>!NQ.has(u.k));
+  l=l.filter(u=>!l.some(v=>{if(v===u||v.f!==u.f||(NQ.has(v.k)&&!NQ.has(u.k)))return false;let p=PAR[v.f][v.t];while(p){if(p===u.t)return true;p=PAR[v.f][p]}return false}));
+  // 上位詞已列出時，不再另外列沒有提問句的下位詞
+  l=l.filter(u=>!NQ.has(u.k)||!hasQ.some(v=>{let p=PAR[u.f][u.t];while(p){if(v.f===u.f&&p===v.t)return true;p=PAR[u.f][p]}return false}));
+  return l.sort((p,q)=>q.score-p.score)}
+const PERM=(()=>{const o=[],g=(p,r)=>{if(!r.length){if(p[0]<p[3])o.push(p);return}r.forEach((x,i)=>g([...p,x],r.filter((_,j)=>j!==i)))};g([],[0,1,2,3]);return o})();
+function quick(q){const M=mids(q),L=q.map(a=>q.map(b=>a!==b&&shared(a,b,M).length>0));return PERM.some(p=>L[p[0]][p[1]]&&L[p[1]][p[2]]&&L[p[2]][p[3]])}
+function solve(q){const M=mids(q),L={};q.forEach(a=>q.forEach(b=>{if(a!==b)L[a+'-'+b]=linkInfo(a,b,M)}));
+  return PERM.map(p=>p.map(i=>q[i])).map(o=>{const ls=[0,1,2].map(i=>L[o[i]+'-'+o[i+1]]);if(ls.some(l=>!l.length))return null;
+    // 三段的主要共同點盡量不重複（以頁面顯示的詞為準），其次才比明顯程度
+    const c=ls.map(l=>l.filter(u=>!NQ.has(u.k)));let best=null;
+    for(const x of c[0])for(const y of c[1])for(const z of c[2]){const rep=3-new Set([x,y,z].map(u=>lab(u.t))).size,sc=x.score+y.score+z.score;if(!best||rep<best.rep||(rep===best.rep&&sc>best.score))best={m:[x,y,z],rep,score:sc}}
+    return{o,ls:ls.map((l,i)=>[best.m[i],...l.filter(u=>u!==best.m[i])]),rep:best.rep,score:best.score}}).filter(Boolean).sort((a,b)=>a.rep-b.rep||b.score-a.score)}
+const Q={"獸類": "兩件文物都出現有四隻腳的動物。分別是什麼動物呢？", "神獸": "兩件文物都出現有真實世界看不到的神獸。你覺得牠像哪幾種動物混合在一起的？", "龍": "兩件文物都有龍！比比看，龍的模樣和表情有哪裡不一樣？", "鳳": "兩件文物都裝飾有鳳！看看牠們的頭和尾巴，你覺得長得像嗎？", "鳥": "兩件文物身上都有鳥類！分別是什麼鳥？牠們出現在文物的哪裡？", "牛": "兩件文物都跟牛有關！仔細觀察，它們做出了哪些牛的特徵？你覺得像嗎？", "鹿": "兩件文物身上都有鹿！找找看，你觀察到有幾隻？", "馬": "兩件文物都有馬！牠們的模樣有哪裡相似，哪裡不同？", "魚": "兩件文物都有魚！找找看牠們藏在哪裡？", "神仙": "兩件文物都有出現神仙！你從哪裡看出他們不是普通人？", "蓮花": "兩件文物都有蓮花！仔細觀察，它們是畫上去的，還是整件做成蓮花的樣子？", "食物": "兩件文物都跟食物有關！但它們分別代表了什麼涵義？", "面紋": "兩件文物都藏著一張臉！先找眼睛，再找嘴巴。你有看出來嗎？", "山水": "兩幅畫都是山水畫。觀察看看，它們山的形狀一不一樣？植被有何異同呢？", "建築": "兩幅畫都有出現大大小小的房子。你想走進哪一間？裡面都有什麼？", "生活場景": "兩件文物都呈現了古人生活的一部分，他們分別在做什麼呢？", "人物造型": "兩件文物都有做成人形的部分。他們分別作什麼姿勢？", "動物造型": "兩件文物都做成了動物的樣子。你能辨認出來是什麼動物嗎？", "銘文": "兩件文物身上都有古時候的字！仔細觀察，字在哪裡？", "書體": "兩件文物上面都有字，但是寫法很不一樣。你能看出哪些不同嗎？", "題款": "兩件文物都留有作者或文物主人的簽名。他們寫在哪裡呢？找找看！", "御製詩": "兩件文物上面都有皇帝寫的詩！如果是你，會在上面寫什麼？", "高浮雕": "兩件文物都有凸出器物表面的裝飾。你能分辨出來這些是什麼圖案嗎？", "鏤雕": "鏤雕是一種將器物挖空的雕刻方式，觀察看看，兩件文物挖空的地方雕出了什麼立體裝飾？", "俏色": "兩件文物都利用石頭原本的顏色做出不同的東西。觀察看看，這些顏色分別變成了什麼？", "寶石鑲嵌": "兩件文物都嵌了漂亮的石頭。它們分別是什麼顏色？", "貴金屬鑲嵌": "兩件文物都嵌了珍貴的黃金。你有找到嗎？它們被排成什麼圖案？", "青花": "兩件文物身上的圖案都是藍色的。它們分別被畫了什麼？", "鬥彩": "兩件文物身上都好繽紛！仔細觀察，工匠都用了哪些顏色？", "沁染": "兩件玉器上面都被染上較深的顏色。觀察沁染的位置，猜猜看是怎麼被染上的？", "寶石礦物": "兩件文物都使用了貴重的寶石製成。你找得到它們用在哪裡嗎？", "飲食器": "兩件文物都跟吃吃喝喝有關！它們分別是用來裝什麼的呢？", "食器": "兩件文物都跟吃飯或煮飯有關！你家廚房中有和它們功能類似的東西嗎？", "飲器": "兩件文物都跟喝的有關。你知道他們的用途分別是什麼嗎？", "水器": "兩件文物都是用來裝水、倒水的容器。你覺得它們會在什麼時候派上用場呢？", "兵器": "兩件文物都有古代武器的模樣。它們真的是拿來打仗的嗎？", "陪葬品": "兩件文物都陪著主人去另一個世界。想想看，主人為什麼想帶著它？", "禮儀祭祀": "兩件文物都是舉行重要典禮時會用到的東西。你從哪裡可以看出它們很隆重？", "日用": "兩件文物都是古代人生活裡會用到的東西。想想看，現在有什麼東西跟它們很像？", "宮廷": "兩件文物都曾經擺在皇宮裡。你覺得誰會每天看到它？", "家庭相關": "兩件文物都有關於家人的祝福。你從哪個圖案看出來？", "多子多孫": "兩件文物都藏著「多子多孫」的祝福。是哪個圖案在說這件事？", "功名福祿": "兩件文物都藏著「考試順利、步步高升」這類的祝福。是哪個圖案在說這件事？", "平安守護": "兩件文物都有保佑平安的意思。從哪裡可以感覺得到？", "乾隆皇帝": "兩件文物都跟乾隆皇帝有關。找找看，他有沒有在上面留下字或印章？", "蘇軾": "兩件文物都會讓人想到蘇東坡。一件是他寫的字，另一件跟他有什麼關係呢？"};
+const ask=u=>Q[u.t]||'';
+const $=s=>document.querySelector(s),nm=i=>O[i].name,sty=i=>`style="--c:${COL[O[i].cat]}"`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let picks=[],cur=0,view='play',at=null,pic=0,from='play',keepY=0;
+/* 照片：同一張 IIIF 圖片依用途取不同大小 */
+const md=i=>MEDIA[nm(i)]||{},cnt=i=>(md(i).photos||[]).length,src=(i,k)=>(md(i).photos||[])[k]||'';
+const IIIF='https://iiifod.npm.gov.tw/iiif/2/',SZ={t:'!400,400',s:'!1000,1000',m:'!1600,1200',l:'full'};
+const url=(i,k,z)=>{const u=src(i,k);return /^https?:|\./.test(u)?u:`${IIIF}${u.slice(0,3)}%2F${u}/full/${SZ[z]}/0/default.jpg`}; // 也可以直接填圖片網址
+const ph=(i,k,l,z='s',bk=true)=>`<span class="ph" data-l="${l}"${src(i,k)?` data-u="${esc(url(i,k,z))}" data-z="${z}" data-a="${esc(nm(i))}${k?'，照片 '+(k+1):''}"${bk?' data-b="1"':''}${z==='m'?` data-lo="${esc(url(i,k,'t'))}" data-hi="${esc(url(i,k,'l'))}"`:''}`:''}></span>`;
+/* 照片載入：一次只抓幾張，大圖優先；沒回應就等一下再試，圖片主機停擺時先暫停、恢復後自動補上 */
+const LD={q:[],n:0,miss:0,down:false,ok:new Set()};
+const get=(u,ms)=>new Promise((res,rej)=>{const im=new Image(),t=setTimeout(()=>{im.onload=im.onerror=null;im.src='';rej()},ms);im.draggable=false;im.onload=()=>{clearTimeout(t);LD.ok.add(u);res(im)};im.onerror=()=>{clearTimeout(t);rej()};im.src=u});
+function paint(e,u){const im=c=>{const x=new Image();x.src=u;x.alt=c?'':e.dataset.a;x.draggable=false;if(c)x.className=c;return x};e.replaceChildren(...(e.dataset.b?[im('bk')]:[]),im(''))}
+function want(e){const d=e.dataset;if(d.w)return;d.w=1;if(d.hi&&LD.ok.has(d.hi)){paint(e,d.hi);return}if(LD.ok.has(d.u)){paint(e,d.u);sharp(e);return}if(d.lo&&LD.ok.has(d.lo))paint(e,d.lo);if(d.z==='m')LD.q.unshift(e);else LD.q.push(e);pump()}
+/* 介紹頁的大圖：停留一下後，自動換成故宮提供的最大尺寸；快速翻頁時不抓，免得拖慢 */
+function sharp(e){const u=e.dataset.hi;if(u)setTimeout(()=>{if(e.isConnected&&!LD.down)get(u,60000).then(()=>{if(e.isConnected)paint(e,u)},()=>{})},600)}
+function pump(){while(!LD.down&&LD.q.length&&LD.n<(LD.q[0].dataset.z==='m'?6:4)){const e=LD.q.shift();if(e.isConnected)load(e)}}
+function load(e){const d=e.dataset;LD.n++;get(d.u,d.z==='m'?30000:20000).then(()=>{LD.miss=0;setDown(false);if(e.isConnected){paint(e,d.u);sharp(e)}},()=>{LD.miss++;d.t=+(d.t||0)+1;if(+d.t<4)LD.q.push(e);else if(d.z!=='t'&&!e.firstChild)d.l='照片暫時載不出來';if(LD.miss>=4)setDown(true)}).finally(()=>{LD.n--;pump()})}
+let probe=0;
+function setDown(v){if(v===LD.down)return;LD.down=v;$('#down').hidden=!v;clearInterval(probe);if(v)probe=setInterval(retry,30000);else{document.querySelectorAll('.ph[data-u]').forEach(e=>{if(!e.firstChild&&+e.dataset.t>=4){e.dataset.t=0;e.dataset.l='照片';LD.q.push(e)}});pump()}}
+function retry(){if(retry.on)return;retry.on=true;const e=LD.q.find(x=>x.isConnected)||document.querySelector('.ph[data-u]');if(!e){retry.on=false;return}
+  get(e.dataset.u,20000).then(()=>{LD.miss=0;setDown(false)},()=>{}).finally(()=>{retry.on=false})}
+const eye=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){eye.unobserve(x.target);want(x.target)}}),{rootMargin:'300px'});
+new MutationObserver(l=>{for(const m of l)for(const x of m.addedNodes)if(x.nodeType===1&&x.tagName!=='IMG'){if(x.matches('.ph[data-u]'))eye.observe(x);x.querySelectorAll('.ph[data-u]').forEach(e=>eye.observe(e))}}).observe(document.querySelector('.wrap'),{childList:true,subtree:true});
+const tag=(u,m)=>`<span class="tag${m?' main':''}">${lab(u.t)}</span>`;
+function draw(){
+  const n=picks.length,sol=n===4?solve(picks):null,tied=!!(sol&&sol.length),show=tied?sol[Math.min(cur,sol.length-1)].o:picks; // 排出順序後才照順序排、連成一線
+  $('#slots').classList.toggle('tied',tied);
+  $('#slots').innerHTML=[0,1,2,3].map(i=>show[i]!=null?`<button class="slot on" ${sty(show[i])} data-rm="${show[i]}" aria-label="移除${nm(show[i])}">${nm(show[i])}</button>`:`<div class="slot" aria-hidden="true"></div>`).join('');
+  $('#msg').textContent=n===0?'選四件你喜歡的文物，先後沒有關係':n<4?`再選 ${4-n} 件`:sol.length?`串起來了！有 ${sol.length} 種順序`:'這四件還串不起來';
+  $('#clear').disabled=!n;
+  if(!$('#cards').childElementCount)$('#cards').innerHTML=Object.keys(COL).map(c=>`<section class="group" style="--c:${COL[c]}"><h3><span class="dot"></span>${c}</h3><div class="grid">${O.map((o,i)=>o.cat!==c?'':`<div class="card" data-card="${i}"><button class="open" data-o="${i}" aria-label="看${nm(i)}的介紹">${ph(i,0,'照片')}<b>${nm(i)}</b></button><div class="in"></div></div>`).join('')}</div></section>`).join('');
+  document.querySelectorAll('[data-card]').forEach(e=>card(e,+e.dataset.card,n)); // 只更新文字，照片不重新載入
+  const r=$('#res');r.hidden=n!==4;if(n===4)r.innerHTML=sol.length?good(sol):bad();
+}
+function card(e,i,n){const on=picks.includes(i);let bad='',h='';
+  if(!on&&n<4){bad=catBad([...picks,i]);if(bad)h=`<span class="hint no">${bad}</span>`;else if(n===3)h=quick([...picks,i])?'<span class="hint">選它就串得起來</span>':'<span class="hint no">選它會串不起來</span>';
+    else if(n){const M=mids([...picks,i]),l=picks.filter(p=>shared(p,i,M).length);h=l.length?`<span class="hint">跟${l.length===n?(n===1?'它':'兩件都'):nm(l[0])}有共同點</span>`:'<span class="hint no">還沒有共同點</span>'}}
+  const t=[];for(const f of [TH,'造型','工藝','文字','器用'])for(const x in O[i].tags[f]||{})if(O[i].tags[f][x]===3&&!D.removed.includes(K(f,x)))t.push(x);
+  const dis=!on&&(n===4||bad);e.className='card'+(on?' on':dis?' off':'');
+  e.lastElementChild.innerHTML=`<small>${O[i].era}</small><small>${t.slice(0,3).join('、')}</small>${h}<span class="sp"></span><button class="pick" data-i="${i}" aria-pressed="${on}" aria-label="${on?'取消選擇':'選擇'}${nm(i)}" ${dis?'disabled':''}>${on?'已選，再按取消':'選這件'}</button>`}
+/* 影片：放在網址上時直接嵌入；在電腦裡直接打開檔案時，YouTube 不允許嵌入播放，改成點縮圖另開 */
+const LOCAL=location.protocol==='file:',PLAY='<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span>';
+const vid=(id,l)=>LOCAL?`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(l)}，在 YouTube 播放"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">${PLAY}</a>`
+  :`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(l)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+const vids=(l,t)=>`<div class="vids${l.length<2?' one':''}">${l.map(v=>vid(v,t)).join('')}</div>${LOCAL?'<p class="soft local">現在是直接打開檔案，影片會另開 YouTube；放上網址以後，就能在這裡播放。</p>':''}`;
+function more(i){const m=md(i),talk=(m.talk||[]).filter(Boolean),t=m.turn;let h='';
+  if(talk.length)h+=`<section class="panel more" id="talk" ${sty(i)}><h3>聽聽別人怎麼說</h3>${vids(talk,'介紹'+nm(i)+'的影片')}</section>`;
+  if(t&&(t.yt||t.url))h+=`<section class="panel more" id="turn" ${sty(i)}><h3>換個角度看看</h3>${t.yt?vids([t.yt],nm(i)+'的影片'):`<div class="turn">${ph(i,0,'照片')}<div><p>這件文物有 3D 模型，可以自己轉動、放大，從四面八方看清楚。</p><a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">打開 3D 模型</a><p class="soft">會另外打開故宮的「3D 文物賞析專區」</p></div></div>`}</section>`;
+  return h}
+/* 介紹頁 */
+function obj(){const i=at,o=O[i],n=cnt(i);
+  $('#obj').innerHTML=`<button class="btn back" id="back">← 回到${from==='find'?'用詞找文物':'串串看'}</button><article class="panel" ${sty(i)}><div class="top"><div class="show" role="group" aria-label="${nm(i)}的照片"><div class="stage" id="sbox"><div id="stage" aria-live="polite"></div><span class="num" id="num"></span><button class="big-btn" id="big">放大看</button><button class="arr r" id="prev" data-step="-1" aria-label="上一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="arr l" id="next" data-step="1" aria-label="下一張"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>${n>1?`<p class="way">從右邊開始看，按左邊的箭頭看下一張</p><div class="thumbs" id="thumbs">${md(i).photos.map((_,k)=>`<button data-pic="${k}" aria-label="第 ${k+1} 張">${ph(i,k,k+1,'t',false)}</button>`).join('')}</div>`:''}${n?'<p class="credit">圖片：國立故宮博物院典藏資料檢索，依政府資料開放授權條款第 1 版使用（data.gov.tw/license）</p>':''}</div>
+  <div class="info"><h2>${nm(i)}</h2><dl><div><dt>類別</dt><dd>${o.kind}</dd></div><div><dt>朝代</dt><dd>${o.era}</dd></div><div><dt>故宮統一編號</dt><dd>${o.no}</dd></div></dl><button class="pick" data-i="${i}"></button><p class="soft note" aria-live="polite"></p></div></div>
+  <section class="text"><h3>文物說明</h3>${o.text.map(p=>`<p>${esc(p)}</p>`).join('')}</section>
+  <section class="look"><h3>關注點</h3><ol>${o.look.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ol></section></article>${more(i)}`;pickBtn();slide(0)}
+function pickBtn(){const i=at,on=picks.includes(i),n=picks.length,why=on?'':n===4?'已經選滿四件了':catBad([...picks,i]),b=$('#obj .pick'); // 只更新按鈕，影片不會被中斷
+  b.setAttribute('aria-pressed',on);b.disabled=!!why;b.textContent=on?'已選，再按取消':'選這件來串';$('#obj .note').textContent=why||(n===4?'選滿四件了，回到串串看就能看結果':n?`目前選了 ${n} 件`:'')}
+function slide(d){const n=cnt(at),k=Math.max(0,Math.min(n-1,pic+d));if(d&&k===pic)return;pic=k;
+  $('#stage').innerHTML=ph(at,pic,n?'照片載入中':'照片','m');$('#num').textContent=`${pic+1}／${n}`;$('#num').hidden=n<2;
+  $('#big').hidden=!n;$('#sbox').classList.toggle('has',n>0);
+  const f=document.activeElement;$('#prev').hidden=pic<=0;$('#next').hidden=pic>=n-1;if(f&&f.hidden)$(f.id==='next'?'#prev':'#next').focus({preventScroll:true});
+  document.querySelectorAll('#thumbs button').forEach((b,j)=>{b.setAttribute('aria-current',j===pic);if(j===pic){const s=$('#thumbs'),r=b.getBoundingClientRect(),q=s.getBoundingClientRect();s.scrollLeft+=r.left+r.width/2-q.left-q.width/2}});
+  }
+/* 全螢幕看圖：滾輪／雙指／按鈕縮放，拖曳移動，雙擊放大或還原 */
+let Z=null,tipOpen=null; // tipOpen：使用者自己決定開或收，換張、換文物都維持
+const slim=()=>innerWidth<=620;
+function tip(){const t=$('#tip');t.classList.toggle('shut',!tipOpen);$('#zoom').classList.toggle('tipped',tipOpen);$('#tb').setAttribute('aria-expanded',tipOpen);$('#tb span').textContent=tipOpen?'收起':'打開'}
+function zopen(){if(!src(at,pic))return;if(tipOpen==null)tipOpen=!slim();$('#tip').style.setProperty('--c',COL[O[at].cat]);$('#tl').innerHTML=O[at].look.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('');$('#tl').scrollTop=0;tip();$('#zoom').hidden=false;$('.wrap').inert=true;document.body.style.overflow='hidden';
+  const e=$('#zoom');try{const p=e.requestFullscreen&&e.requestFullscreen();p&&p.then(()=>{if(Z)Z.fs=true;else document.exitFullscreen()}).catch(()=>{})}catch(x){}zload();$('#zx').focus({preventScroll:true})}
+function zclose(){if(!Z)return;Z=null;$('#zoom').hidden=true;$('#zs').innerHTML='';$('.wrap').inert=false;document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});slide(0);setTimeout(()=>{const e=$('#big');if(e&&!Z)e.focus({preventScroll:true})},60)}
+function zload(){const fs=Z&&Z.fs,k=pic,n=cnt(at),me=Z={z:1,x:0,y:0,w:0,h:0,p:new Map(),fs};$('#zn').innerHTML=`${nm(at)}${n>1?`<span>${k+1}／${n}</span>`:''}<span id="zq"></span>`;$('[data-zs="-1"]').hidden=k<=0;$('[data-zs="1"]').hidden=k>=n-1;$('#zs').innerHTML='';$('#zm').textContent='照片載入中';
+  const put=(im)=>{if(Z!==me)return;me.w=im.naturalWidth;me.h=im.naturalHeight;im.alt=nm(at)+'，照片 '+(k+1);im.draggable=false;$('#zs').replaceChildren(im);$('#zm').textContent='';zdraw()};
+  const st=t=>{if(Z===me)$('#zq').textContent=t};let big=false,lv=0;const show=(im,v)=>{if(!big&&v>lv){lv=v;put(im)}};
+  st('高清圖載入中');['t','s','m'].forEach((q,v)=>{const u=url(at,k,q);if(LD.ok.has(u)||q==='m')get(u,30000).then(im=>show(im,v+1),()=>{})});
+  const full=c=>{if(Z===me)get(url(at,k,'l'),60000).then(im=>{big=true;put(im);st('')},()=>{if(c<2)setTimeout(()=>full(c+1),3000);else{st('高清圖暫時載不出來');if(Z===me&&!me.w)$('#zm').textContent='這張照片暫時載不出來'}})};full(0)}
+// L、T：關注點打開時占掉的左側（手機是上方）空間；整張看時圖會避開它，放大後圖可以拖到它下面
+const zfit=()=>{const r=$('#zs').getBoundingClientRect(),q=$('#tip').getBoundingClientRect(),L=tipOpen&&!slim()?q.right+14:0,T=tipOpen&&slim()?q.bottom+10:0;return{W:r.width,H:r.height,L,T,f:Math.min((r.width-L)/Z.w,(r.height-T)/Z.h)}};
+function zdraw(){if(!Z||!Z.w)return;const{W,H,L,T,f}=zfit(),max=Math.max(4,2.5/f);Z.z=Math.min(max,Math.max(1,Z.z));const w=Z.w*f*Z.z,h=Z.h*f*Z.z;
+  Z.x=w<=W-L+.5?L+(W-L-w)/2:Math.min(L,Math.max(W-w,Z.x));Z.y=h<=H-T+.5?T+(H-T-h)/2:Math.min(T,Math.max(H-h,Z.y));
+  const im=$('#zs img');im.style.width=w+'px';im.style.height=h+'px';im.style.transform=`translate(${Z.x}px,${Z.y}px)`;$('#zs').classList.toggle('in',Z.z>1.01);
+  $('[data-zz="0.667"]').disabled=$('#zr').disabled=Z.z<=1.01;$('[data-zz="1.5"]').disabled=Z.z>=max-.01}
+function zat(k,cx,cy){if(!Z||!Z.w)return;const{W,H,L,T,f}=zfit();if(cx==null){cx=L+(W-L)/2;cy=T+(H-T)/2}const o=Z.z,n=Math.min(Math.max(4,2.5/f),Math.max(1,o*k));Z.x=cx-(cx-Z.x)*n/o;Z.y=cy-(cy-Z.y)*n/o;Z.z=n;zdraw()}
+function zstep(d){const k=pic+d;if(k<0||k>=cnt(at))return;pic=k;zload()}
+{const e=$('#zs');let last=0,lx=0,ly=0,st=null;
+ e.addEventListener('wheel',v=>{v.preventDefault();zat(Math.exp(-v.deltaY*(v.ctrlKey?.01:.0018)*(v.deltaMode?20:1)),v.clientX,v.clientY)},{passive:false});
+ e.addEventListener('pointerdown',v=>{if(!Z||v.button)return;try{e.setPointerCapture(v.pointerId)}catch(x){}Z.p.set(v.pointerId,[v.clientX,v.clientY]);if(Z.p.size===1)st={x:v.clientX,y:v.clientY,m:false,multi:false,z:Z.z};else if(st)st.multi=true;e.classList.add('drag')});
+ e.addEventListener('pointermove',v=>{if(!Z||!Z.p.has(v.pointerId))return;const o=Z.p.get(v.pointerId),n=[v.clientX,v.clientY];if(Z.p.size===1){Z.x+=n[0]-o[0];Z.y+=n[1]-o[1];if(st&&Math.hypot(n[0]-st.x,n[1]-st.y)>8)st.m=true;Z.p.set(v.pointerId,n);zdraw()}
+  else{const q=[...Z.p].find(p=>p[0]!==v.pointerId)[1],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])||1;const c0=[(o[0]+q[0])/2,(o[1]+q[1])/2],c1=[(n[0]+q[0])/2,(n[1]+q[1])/2];Z.x+=c1[0]-c0[0];Z.y+=c1[1]-c0[1];Z.p.set(v.pointerId,n);zat(d(n,q)/d(o,q),c1[0],c1[1])}});
+ const up=v=>{if(!Z||!Z.p.has(v.pointerId))return;Z.p.delete(v.pointerId);if(Z.p.size)return;e.classList.remove('drag');if(!st||v.type==='pointercancel'){st=null;return}const s=st;st=null;if(s.multi)return;
+  if(s.m){const dx=v.clientX-s.x;if(s.z<=1.01&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(v.clientY-s.y)*1.5)zstep(dx>0?1:-1);last=0;return} // 往右滑是下一張，像收畫卷
+  if(v.timeStamp-last<350&&Math.hypot(v.clientX-lx,v.clientY-ly)<30){zat(Z.z>1.01?0:3,v.clientX,v.clientY);last=0}else{last=v.timeStamp;lx=v.clientX;ly=v.clientY}};
+ e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up);
+ addEventListener('resize',()=>{if(Z){tip();zdraw()}});document.addEventListener('fullscreenchange',()=>{if(Z&&!document.fullscreenElement&&Z.fs)zclose();else if(Z)zdraw()})}
+const push=(st,h)=>{try{history.pushState(st,'',h)}catch(e){}}; // 嵌在別的網頁裡時，有些環境不允許改網址
+function openObj(i,rec=true){if(view!=='obj'){from=view;keepY=scrollY}at=i;pic=0;tab('obj',false);scrollTo({top:0,behavior:'instant'});if(rec)push({o:i,from},'#'+(i+1));$('#back').focus({preventScroll:true})}
+function goBack(rec=true){const y=keepY,i=at;tab(from,false);scrollTo({top:y,behavior:'instant'});const e=$(`#${from} [data-o="${i}"]`);e&&e.focus({preventScroll:true});if(rec)push({},'#')}
+function good(sol){cur=Math.min(cur,sol.length-1);const s=sol[cur];
+  return `<h2>${cur===0?'最推薦的順序':'第 '+(cur+1)+' 種順序'}</h2><p class="soft">紅色的詞是這一段最明顯的共同點。先找一找，再回答問題。</p><ol class="chain">${s.o.map((i,j)=>`<li><div class="ob" ${sty(i)}><span class="n">${j+1}</span>${ph(i,0,'照片')}<div><button class="link" data-o="${i}">${nm(i)}</button></div></div>${j<3?`<div class="lk"><p class="q">${ask(s.ls[j][0])}</p>${s.ls[j].filter((u,z,a)=>a.findIndex(v=>lab(v.t)===lab(u.t))===z).map((u,z)=>tag(u,!z)).join('')}</div>`:''}</li>`).join('')}</ol>
+  ${sol.length>1?`<details ${cur?'open':''}><summary>全部 ${sol.length} 種順序</summary><p class="soft">越上面越推薦：共同點不重複的排前面，再看哪個比較明顯。反過來講也可以，算同一種。</p>${sol.map((x,j)=>`<button class="alt" data-alt="${j}" aria-current="${j===cur}">${x.o.map((i,z)=>nm(i)+(z<3?` <span>—${lab(x.ls[z][0].t)}→</span> `:'')).join('')}</button>`).join('')}</details>`:''}`}
+function bad(){const M=mids(picks),ok=(a,b)=>shared(a,b,M).length>0,deg=picks.map(a=>picks.filter(b=>b!==a&&ok(a,b)).length),lone=picks.filter((_,i)=>!deg[i]);
+  const pairs=[];picks.forEach((a,i)=>picks.slice(i+1).forEach(b=>{if(ok(a,b))pairs.push([a,b])}));
+  let why;if(lone.length===4)why='這四件兩兩之間都沒有夠明顯的共同點。';else if(lone.length)why=`<b>${lone.map(nm).join('、')}</b>跟其他文物沒有夠明顯的共同點。`;
+  else if(deg.includes(3))why=`其他三件都只跟<b>${nm(picks[deg.indexOf(3)])}</b>有共同點，彼此之間接不起來，沒辦法排成一條線。`;else why='可以分成兩組，但兩組之間接不起來。';
+  const near=[];picks.forEach((a,i)=>picks.slice(i+1).forEach(b=>{if(ok(a,b))return;const l=[];for(const[k,x]of E[a]){const y=E[b].get(k);if(y)l.push([x.s+y.s,lab(x.t)])}if(l.length)near.push(`${nm(a)}和${nm(b)}：${l.sort((p,q)=>q[0]-p[0]).slice(0,3).map(z=>z[1]).join('、')}`)}));
+  const order=picks.map((p,i)=>[deg[i],p]).sort((a,b)=>a[0]-b[0]);let sw='',shown=0;
+  for(const[,p]of order){if(shown===2)break;const rest=picks.filter(x=>x!==p),c=[];for(let i=0;i<N;i++){if(picks.includes(i))continue;const q=[...rest,i];if(catBad(q))continue;const s=solve(q);if(s.length)c.push([s[0].score-100*s[0].rep,i])}
+    if(!c.length)continue;shown++;c.sort((a,b)=>b[0]-a[0]);sw+=`<p style="margin:0">把<b>${nm(p)}</b>換成：</p><div class="swap">${c.slice(0,4).map(z=>`<button class="btn" data-swap="${p},${z[1]}">${nm(z[1])}</button>`).join('')}</div>`}
+  return `<h2>這四件還串不起來</h2><p>${why}</p>${pairs.length?`<p class="soft">目前接得起來的：${pairs.map(([a,b])=>`${nm(a)}和${nm(b)}（${lab(linkInfo(a,b,M).find(u=>!NQ.has(u.k)).t)}）`).join('；')}</p>`:''}${sw?`<h3>換一件試試看</h3>${sw}`:'<p>試試看一次換掉兩件。</p>'}${near.length?`<details><summary>有共同點，但不夠明顯</summary>${near.map(x=>`<p style="margin:4px 0">${x}</p>`).join('')}</details>`:''}`}
+function toggle(i){picks=picks.includes(i)?picks.filter(x=>x!==i):picks.length<4?[...picks,i]:picks;cur=0;const f=document.activeElement&&document.activeElement.dataset.i;if(view==='obj'){pickBtn();return}draw();if(picks.length===4)$('#res').scrollIntoView({block:'start'});else if(f!=null){const e=$(`#cards [data-i="${f}"]`);e&&e.focus({preventScroll:true})}}
+function legal(){const l=[];for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)for(let c=b+1;c<N;c++)for(let d=c+1;d<N;d++){const q=[a,b,c,d];if(!catBad(q))l.push(q)}return l}
+let ft=K(TH,'龍');
+function find(){const[ff,tt]=ft.split('|');const under=(f,t)=>[t,...Object.keys(PAR[f]).filter(x=>PAR[f][x]===t).flatMap(x=>under(f,x))];
+  const hit=O.map((o,i)=>{const u=under(ff,tt).filter(t=>(o.tags[ff]||{})[t]).map(t=>[t,o.tags[ff][t]]);return u.length?[i,u,Math.max(...u.map(x=>x[1]))]:null}).filter(Boolean).sort((a,b)=>b[2]-a[2]);
+  const node=(f,t,d)=>`<div style="padding-left:${d*20}px"><button class="term" data-term="${K(f,t)}" aria-pressed="${ft===K(f,t)}">${full(t)}</button></div>${Object.keys(PAR[f]).filter(x=>PAR[f][x]===t).map(x=>node(f,x,d+1)).join('')}`;
+  $('#find').innerHTML=`<div class="panel"><h2>有「${full(tt)}」的文物</h2>${hit.map(([i,u])=>`<p style="margin:4px 0"><button class="link" data-o="${i}">${nm(i)}</button>　${u.map(x=>`<span class="tag">${full(x[0])}</span>`).join('')}</p>`).join('')||'<p>目前沒有文物標這個詞。</p>'}</div><div class="panel"><h2>選一個詞</h2><p class="soft">選大類時，底下的詞也會一起找。</p>${FAC.filter(f=>PAR[f]).map(f=>`<details ${f===ff?'open':''}><summary>${fn(f)}</summary>${Object.keys(PAR[f]).filter(t=>!PAR[f][t]).map(t=>node(f,t,0)).join('')}</details>`).join('')}</div>`}
+function tab(t,rec=true){view=t;for(const x of['play','obj','find','about'])$('#'+x).hidden=x!==t;if(t!=='obj')$('#obj').innerHTML='';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===(t==='obj'?from:t)));({play:draw,obj,find,about(){}})[t]();if(rec&&location.hash.length>1)push({},'#')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='again')retry();else if(b.id==='zx')zclose();else if(b.id==='tb'){tipOpen=!tipOpen;tip();zdraw()}else if(d.zs)zstep(+d.zs);else if(d.zz!=null)zat(+d.zz);else if(b.id==='big')zopen();else if(d.t)tab(d.t);else if(d.o!=null)openObj(+d.o);else if(b.id==='back')goBack();else if(d.step)slide(+d.step);else if(d.pic!=null)slide(+d.pic-pic);
+  else if(d.i!=null)toggle(+d.i);else if(d.rm!=null)toggle(+d.rm);else if(d.alt!=null){cur=+d.alt;draw();$('#res').scrollIntoView({block:'start'})}
+  else if(d.swap){const[p,q]=d.swap.split(',').map(Number);picks=picks.map(x=>x===p?q:x);cur=0;draw();$('#res').scrollIntoView({block:'start'})}
+  else if(d.term){ft=d.term;find();$('#find').scrollIntoView({block:'start'})}
+  else if(b.id==='clear'){picks=[];draw()}
+  else if(b.id==='rand'){const l=legal();let q=null; // 只抽三段共同點都不同的四件
+    while(l.length&&!q){const j=Math.floor(Math.random()*l.length),x=l[j];l[j]=l[l.length-1];l.pop();if(quick(x)&&!solve(x)[0].rep)q=x}
+    if(q){picks=q;cur=0;draw();$('#res').scrollIntoView({block:'start'})}}});
+/* 由右往左看：左箭頭鍵是下一張，右箭頭鍵是上一張 */
+document.addEventListener('keydown',e=>{const k=e.key;if(Z){if(k==='Escape')zclose();else if(k==='ArrowLeft'||k==='ArrowRight')zstep(k==='ArrowLeft'?1:-1);else if(k==='+'||k==='=')zat(1.5);else if(k==='-')zat(.667);else if(k==='0')zat(0);return}if(view==='obj'&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();slide(k==='ArrowLeft'?1:-1)}});
+let sx=null;document.addEventListener('pointerdown',e=>{sx=e.target.closest('#stage')?e.clientX:null});document.addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>40)slide(d>0?1:-1);else if(Math.abs(d)<8&&!e.button&&e.target.closest('#stage'))zopen()});
+const fromHash=()=>{let m=0;try{m=+decodeURIComponent(location.hash.slice(1))}catch(e){}return m>=1&&m<=N?m-1:null};
+addEventListener('popstate',()=>{if(Z)zclose();const i=fromHash();if(i!=null)openObj(i,false);else if(view==='obj')goBack(false)});
+build();tab('play',false);if(fromHash()!=null)openObj(fromHash(),false);
+</script></body></html>
